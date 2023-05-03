@@ -22,7 +22,6 @@
 #define ID_TIMEDISPLAY_BEATSANDBARS     40014
 #define ID_WINDOW_TRACKEDITOR           40015
 #define ID_WINDOW_CLIP                  40016
-#define ID_WINDOW_CLIP40017             40017
 #define ID_WINDOW_AUDIOCLIPS            40018
 #define ID_WINDOW_WAVEFORMEDITOR        40019
 #define ID_PLAYBACK_RECORD              40020
