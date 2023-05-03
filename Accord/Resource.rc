@@ -1,0 +1,156 @@
+// Microsoft Visual C++ generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "winres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// Danish (Denmark) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_DAN)
+LANGUAGE LANG_DANISH, SUBLANG_DEFAULT
+#pragma code_page(1252)
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE 
+BEGIN
+    "#include ""winres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_MAIN_MENU MENU
+BEGIN
+    POPUP "File"
+    BEGIN
+        MENUITEM "Open \t Ctrl+O",              ID_FILE_OPEN
+        MENUITEM "Import \t Ctrl+I",            ID_FILE_IMPORT
+        MENUITEM "Save As...",                  ID_FILE_SAVEAS
+        MENUITEM SEPARATOR
+        MENUITEM "Delete Unused Audio Clips",   ID_FILE_DELETEUNUSED
+        MENUITEM SEPARATOR
+        MENUITEM "Exit",                        ID_FILE_EXIT
+    END
+    POPUP "Edit"
+    BEGIN
+        MENUITEM "Undo \t Ctrl+Z",              ID_EDIT_UNDO, INACTIVE
+        MENUITEM "Redo \t Ctrl+Y",              ID_EDIT_REDO, INACTIVE
+        MENUITEM SEPARATOR
+        MENUITEM "Cut \t Ctrl+X",               ID_EDIT_CUT, INACTIVE
+        MENUITEM "Copy \t Ctrl+C",              ID_EDIT_COPY, INACTIVE
+        MENUITEM "Paste \t Ctrl+V",             ID_EDIT_PASTE, INACTIVE
+        MENUITEM "Delete \t Del",               ID_EDIT_DELETE
+        MENUITEM SEPARATOR
+        MENUITEM "Split \t Alt+S",              ID_EDIT_SPLIT
+        MENUITEM "Trim Front \t Alt+A",         ID_EDIT_TRIMFRONT
+        MENUITEM "Trim Back \t Alt+D",          ID_EDIT_TRIMBACK
+        MENUITEM SEPARATOR
+        MENUITEM "Align Key Values \t Alt+W",   ID_EDIT_ALIGNKEYVALUES
+        MENUITEM "Align Key Time \t Alt+E",     ID_EDIT_ALIGNKEYTIME
+        MENUITEM SEPARATOR
+        MENUITEM "Preferences",                 ID_EDIT_PREFERENCES
+    END
+    POPUP "View"
+    BEGIN
+        POPUP "Time Display"
+        BEGIN
+            MENUITEM "Beats And Bars \t F5",        ID_TIMEDISPLAY_BEATSANDBARS, CHECKED
+            MENUITEM "Decimal mm:ss \t F6",         ID_TIMEDISPLAY_DECIMAL
+        END
+    END
+    POPUP "Playback"
+    BEGIN
+        MENUITEM "Play/Stop \t Space",          ID_PLAYBACK_PLAY
+        MENUITEM SEPARATOR
+        MENUITEM "Record \t Ctrl+Space",        ID_PLAYBACK_RECORD
+        MENUITEM SEPARATOR
+        MENUITEM "Metronome \t F9",             ID_PLAYBACK_METRONOME, CHECKED
+    END
+    POPUP "Window"
+    BEGIN
+        MENUITEM "Audio Clips",                 ID_WINDOW_AUDIOCLIPS
+        MENUITEM "Track Editor",                ID_WINDOW_TRACKEDITOR
+        MENUITEM "Waveform Editor",             ID_WINDOW_WAVEFORMEDITOR
+    END
+    MENUITEM "Help",                        ID_HELP
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_ICON1               ICON                    "icon.ico"
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Accelerator
+//
+
+IDR_ACCELERATOR1 ACCELERATORS
+BEGIN
+    "E",            ID_EDIT_ALIGNKEYTIME,   VIRTKEY, ALT, NOINVERT
+    "W",            ID_EDIT_ALIGNKEYVALUES, VIRTKEY, ALT, NOINVERT
+    "S",            ID_EDIT_SPLIT,          VIRTKEY, ALT, NOINVERT
+    "D",            ID_EDIT_TRIMBACK,       VIRTKEY, ALT, NOINVERT
+    "A",            ID_EDIT_TRIMFRONT,      VIRTKEY, ALT, NOINVERT
+    "I",            ID_FILE_IMPORT,         VIRTKEY, CONTROL, NOINVERT
+    "O",            ID_FILE_OPEN,           VIRTKEY, CONTROL, NOINVERT
+    VK_F9,          ID_PLAYBACK_METRONOME,  VIRTKEY, NOINVERT
+    VK_SPACE,       ID_PLAYBACK_RECORD,     VIRTKEY, CONTROL, NOINVERT
+    VK_F5,          ID_TIMEDISPLAY_BEATSANDBARS, VIRTKEY, NOINVERT
+    VK_F6,          ID_TIMEDISPLAY_DECIMAL, VIRTKEY, NOINVERT
+    VK_DELETE,      ID_EDIT_DELETE,         VIRTKEY, NOINVERT
+    VK_SPACE,       ID_PLAYBACK_PLAY,       VIRTKEY, NOINVERT
+END
+
+#endif    // Danish (Denmark) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{67b2e340-f59c-4a47-ab06-d00581de150f}</ProjectGuid>
+    <RootNamespace>Accord</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <IntDir>$(SolutionDir)_bin\Obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <OutDir>$(SolutionDir)_bin\$(Platform)\$(Configuration)\</OutDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)_bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)_bin\Obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(SolutionDir)_bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)_bin\Obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)_bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)_bin\Obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir)\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir)\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir)\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\Audio\AudioClipManager.cpp" />
+    <ClCompile Include="src\Audio\AudioData.cpp" />
+    <ClCompile Include="src\Audio\AudioDevices.cpp" />
+    <ClCompile Include="src\Audio\AudioFileReader.cpp" />
+    <ClCompile Include="src\Commands.cpp" />
+    <ClCompile Include="src\Controls\Button.cpp" />
+    <ClCompile Include="src\Controls\ListView.cpp" />
+    <ClCompile Include="src\Controls\Textbox.cpp" />
+    <ClCompile Include="src\Controls\TrackEditor\Document.cpp" />
+    <ClCompile Include="src\Controls\TrackEditor\TrackControls.cpp" />
+    <ClCompile Include="src\Controls\TrackEditor\TrackEditor.cpp" />
+    <ClCompile Include="src\Controls\TrackEditor\TrackEditorTime.cpp" />
+    <ClCompile Include="src\Controls\TrackEditor\TrackEditorTimeline.cpp" />
+    <ClCompile Include="src\Controls\TrackEditor\TrackEditorTracks.cpp" />
+    <ClCompile Include="src\Controls\TrackingToolTip.cpp" />
+    <ClCompile Include="src\Dialogs\Preferences.cpp" />
+    <ClCompile Include="src\PaneCollection.cpp" />
+    <ClCompile Include="src\Panes\Pane.cpp" />
+    <ClCompile Include="src\Controls\ScrollBar.cpp" />
+    <ClCompile Include="src\Controls\WaveformEditor.cpp" />
+    <ClCompile Include="src\Docking\CSTB\Win32Util.cpp" />
+    <ClCompile Include="src\Docking\DockableSubclass.cpp" />
+    <ClCompile Include="src\Docking\DockDiamond.cpp" />
+    <ClCompile Include="src\Docking\DockHost.cpp" />
+    <ClCompile Include="src\Docking\DockHostCaptionBar.cpp" />
+    <ClCompile Include="src\Docking\DockHostHitTesting.cpp" />
+    <ClCompile Include="src\Docking\DockHostMousing.cpp" />
+    <ClCompile Include="src\Docking\Helper.cpp" />
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\Application.cpp" />
+    <ClCompile Include="src\Panes\DerivedPane.cpp" />
+    <ClCompile Include="src\Panes\Pane_TrackEditor.cpp" />
+    <ClCompile Include="src\Panes\Pane_Waveform.cpp" />
+    <ClCompile Include="src\Rendering\Context.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="src\Audio\AudioClipManager.h" />
+    <ClInclude Include="src\Audio\CoreAudio.h" />
+    <ClInclude Include="src\Commands.h" />
+    <ClInclude Include="src\Common.h" />
+    <ClInclude Include="src\Controls\Button.h" />
+    <ClInclude Include="src\Controls\ListView.h" />
+    <ClInclude Include="src\Controls\Textbox.h" />
+    <ClInclude Include="src\Controls\TrackEditor\Document.h" />
+    <ClInclude Include="src\Controls\TrackEditor\TrackControls.h" />
+    <ClInclude Include="src\Controls\TrackEditor\TrackEditor.h" />
+    <ClInclude Include="src\Controls\TrackEditor\TrackEditorTimeline.h" />
+    <ClInclude Include="src\Controls\TrackEditor\TrackEditorTracks.h" />
+    <ClInclude Include="src\Controls\TrackEditor\TrackEditorTime.h" />
+    <ClInclude Include="src\Controls\TrackingToolTip.h" />
+    <ClInclude Include="src\Dialogs\Preferences.h" />
+    <ClInclude Include="src\PaneCollection.h" />
+    <ClInclude Include="src\Panes\Pane.h" />
+    <ClInclude Include="src\Controls\ScrollBar.h" />
+    <ClInclude Include="src\Controls\WaveformEditor.h" />
+    <ClInclude Include="src\Docking\CSTB\IntrusiveList.h" />
+    <ClInclude Include="src\Docking\CSTB\IntrusiveTree.h" />
+    <ClInclude Include="src\Docking\CSTB\IntrusiveWeakList.h" />
+    <ClInclude Include="src\Docking\CSTB\IntrusiveWeakTree.h" />
+    <ClInclude Include="src\Docking\CSTB\Win32Util.h" />
+    <ClInclude Include="src\Docking\DockDiamond.h" />
+    <ClInclude Include="src\Docking\DockHost.h" />
+    <ClInclude Include="src\Docking\DockHostImpl.h" />
+    <ClInclude Include="src\Docking\Helper.h" />
+    <ClInclude Include="src\Docking\res\resource.h" />
+    <ClInclude Include="src\Application.h" />
+    <ClInclude Include="src\Panes\DerivedPane.h" />
+    <ClInclude Include="src\Panes\Pane_TrackEditor.h" />
+    <ClInclude Include="src\Panes\Pane_Waveform.h" />
+    <ClInclude Include="src\Rendering\Context.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Resource.rc" />
+    <ResourceCompile Include="src\Docking\res\res.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resource.aps" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="icon.ico" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

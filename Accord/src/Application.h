@@ -1,0 +1,29 @@
+﻿#pragma once
+#pragma comment(linker,"/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"") // Import commctrl for tooltips
+#pragma comment (lib, "Gdiplus.lib")
+
+
+#include "../resource.h"
+
+#include <Windows.h>
+#include <objidl.h>
+#include <gdiplus.h>
+
+#include "Commands.h"
+#include "PaneCollection.h"
+#include "Audio/AudioClipManager.h"
+#include "Docking/DockHost.h"
+
+#define MAIN_WND_CLASS TEXT("MAIN_WINDOW")
+
+namespace Application
+{
+	INT  Application(HINSTANCE hInstance);
+	BOOL Initialize(HINSTANCE hInstance);
+
+	LRESULT CALLBACK WindowProc(HWND, UINT, WPARAM, LPARAM);
+
+	BOOL RegisterWindowClass(HINSTANCE hInstance);
+
+	void Shutdown();
+}
