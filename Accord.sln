@@ -5,7 +5,7 @@ VisualStudioVersion = 17.5.33627.172
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Accord", "Accord\Accord.vcxproj", "{67B2E340-F59C-4A47-AB06-D00581DE150F}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "AudioCore", "AudioCore\AudioCore.vcxproj", "{3D1ED3A1-A40F-4678-A451-74F5CEE6859D}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CoreAudio", "CoreAudio\CoreAudio.vcxproj", "{89050558-4812-4B12-A033-BAD6917FE79C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -23,14 +23,14 @@ Global
 		{67B2E340-F59C-4A47-AB06-D00581DE150F}.Release|x64.Build.0 = Release|x64
 		{67B2E340-F59C-4A47-AB06-D00581DE150F}.Release|x86.ActiveCfg = Release|Win32
 		{67B2E340-F59C-4A47-AB06-D00581DE150F}.Release|x86.Build.0 = Release|Win32
-		{3D1ED3A1-A40F-4678-A451-74F5CEE6859D}.Debug|x64.ActiveCfg = Debug|x64
-		{3D1ED3A1-A40F-4678-A451-74F5CEE6859D}.Debug|x64.Build.0 = Debug|x64
-		{3D1ED3A1-A40F-4678-A451-74F5CEE6859D}.Debug|x86.ActiveCfg = Debug|Win32
-		{3D1ED3A1-A40F-4678-A451-74F5CEE6859D}.Debug|x86.Build.0 = Debug|Win32
-		{3D1ED3A1-A40F-4678-A451-74F5CEE6859D}.Release|x64.ActiveCfg = Release|x64
-		{3D1ED3A1-A40F-4678-A451-74F5CEE6859D}.Release|x64.Build.0 = Release|x64
-		{3D1ED3A1-A40F-4678-A451-74F5CEE6859D}.Release|x86.ActiveCfg = Release|Win32
-		{3D1ED3A1-A40F-4678-A451-74F5CEE6859D}.Release|x86.Build.0 = Release|Win32
+		{89050558-4812-4B12-A033-BAD6917FE79C}.Debug|x64.ActiveCfg = Debug|x64
+		{89050558-4812-4B12-A033-BAD6917FE79C}.Debug|x64.Build.0 = Debug|x64
+		{89050558-4812-4B12-A033-BAD6917FE79C}.Debug|x86.ActiveCfg = Debug|Win32
+		{89050558-4812-4B12-A033-BAD6917FE79C}.Debug|x86.Build.0 = Debug|Win32
+		{89050558-4812-4B12-A033-BAD6917FE79C}.Release|x64.ActiveCfg = Release|x64
+		{89050558-4812-4B12-A033-BAD6917FE79C}.Release|x64.Build.0 = Release|x64
+		{89050558-4812-4B12-A033-BAD6917FE79C}.Release|x86.ActiveCfg = Release|Win32
+		{89050558-4812-4B12-A033-BAD6917FE79C}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
