@@ -14,33 +14,26 @@ BOOL Button::RegisterWndClass()
 	return RegisterClass(&wc);
 }
 
-void Button::Paint(HWND hwnd, BTN_EVENT event)
+void Button::Paint(HWND hwnd, ButtonData* data)
 {
 	PAINTSTRUCT ps;
-	HDC hdc;
+	HDC hdc = BeginPaint(hwnd, &ps);
+
 	RECT rect;
-
-	HFONT hFont;
-
-
 	GetClientRect(hwnd, &rect);
 
-	hdc = BeginPaint(hwnd, &ps);
-
-	hFont = CreateFontW(16, 0, 0, 0, FW_DONTCARE, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_OUTLINE_PRECIS,
-		CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, VARIABLE_PITCH, TEXT("Segoe UI"));
+	HFONT hFont = CreateFontW(16, 0, 0, 0, FW_DONTCARE, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, VARIABLE_PITCH, TEXT("Segoe UI"));
 	SelectObject(hdc, hFont);
 
-
-	if (event == BTN_EVENT::BTN_DOWN)
+	if (data->event == BTN_EVENT::BTN_DOWN)
 	{
-		HBRUSH brush = CreateSolidBrush(RGB(20, 20, 20));
+		HBRUSH brush = CreateSolidBrush(RGB(GetRValue(data->color) / 2, GetGValue(data->color) / 2, GetBValue(data->color) / 2));
 		FillRect(hdc, &rect, brush);
 		DeleteObject(brush);
 	}
 	else
 	{
-		HBRUSH brush = CreateSolidBrush(RGB(60, 60, 60));
+		HBRUSH brush = CreateSolidBrush(data->color);
 		FillRect(hdc, &rect, brush);
 		DeleteObject(brush);
 	}
@@ -66,22 +59,20 @@ void Button::Paint(HWND hwnd, BTN_EVENT event)
 	DrawTextW(hdc, str, -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
 
 	DeleteObject(hFont);
-
 	EndPaint(hwnd, &ps);
-
 }
 
 LRESULT CALLBACK Button::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 {
 	LONG_PTR lpUserData = GetWindowLongPtr(hWnd, GWLP_USERDATA);
-	BTN_EVENT* btnEvent = (BTN_EVENT*)lpUserData;
+	ButtonData* btnEvent = (ButtonData*)lpUserData;
 
 	switch (msg)
 	{
 	case WM_CREATE:
 	{
-		BTN_EVENT* btn = new BTN_EVENT;
-		*btn = BTN_EVENT::BTN_NORMAL;
+		ButtonData* btn = new ButtonData;
+		btn->event = BTN_EVENT::BTN_NORMAL;
 		SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)btn);
 
 		return 0;
@@ -93,27 +84,26 @@ LRESULT CALLBACK Button::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 	}
 	case WM_PAINT:
 	{
-		Paint(hWnd, *btnEvent);
+		Paint(hWnd, btnEvent);
 		return 0;
 	}
 	case WM_LBUTTONDOWN:
 	{
-		*btnEvent = BTN_EVENT::BTN_DOWN;
+		btnEvent->event = BTN_EVENT::BTN_DOWN;
 		SetFocus(hWnd);
 		InvalidateRect(hWnd, NULL, TRUE);
-
 		return 0;
 	}
 	case WM_LBUTTONUP:
 	{
-		*btnEvent = BTN_EVENT::BTN_NORMAL;
+		btnEvent->event = BTN_EVENT::BTN_NORMAL;
 		PostMessageW(GetParent(hWnd), WM_COMMAND, GetDlgCtrlID(hWnd), (LPARAM)hWnd);
 		InvalidateRect(hWnd, NULL, TRUE);
 		return 0;
 	}
 	case WM_MOUSELEAVE:
 	{
-		*btnEvent = BTN_EVENT::BTN_NORMAL;
+		btnEvent->event = BTN_EVENT::BTN_NORMAL;
 		InvalidateRect(hWnd, NULL, TRUE);
 		return 0;
 	}

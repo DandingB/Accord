@@ -3,9 +3,6 @@
 
 #include <Windows.h>
 #include <tchar.h>
-#include <map>
-#include <unordered_map>
-#include <fstream>
 #include <string>
 
 #define CTRLCLASS_BUTTON  _T("BtnControl")
@@ -17,6 +14,12 @@ enum class BTN_EVENT
 	BTN_DOWN
 };
 
+struct ButtonData
+{
+	BTN_EVENT event;
+	COLORREF color = RGB(60, 60, 60);
+};
+
 class Button
 {
 public:
@@ -26,5 +29,5 @@ protected:
 	static BOOL RegisterWndClass();
 	static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp);
 
-	static void Paint(HWND hWnd, BTN_EVENT event);
+	static void Paint(HWND hWnd, ButtonData* event);
 };

@@ -13,6 +13,8 @@
 BOOL MakeDockable(HWND hWnd, HWND hDockHost, int resizability);
 void ImportAudioClip(std::wstring filename);
 
+void InvalidateTrackEditor();
+
 class PaneCollection
 {
 public:

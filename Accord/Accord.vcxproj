@@ -23,7 +23,7 @@
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{67b2e340-f59c-4a47-ab06-d00581de150f}</ProjectGuid>
     <RootNamespace>Accord</RootNamespace>
-    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion>10.0.22000.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -171,6 +171,7 @@
     <ClCompile Include="src\Controls\TrackEditor\TrackEditorTracks.cpp" />
     <ClCompile Include="src\Controls\TrackingToolTip.cpp" />
     <ClCompile Include="src\Dialogs\Preferences.cpp" />
+    <ClCompile Include="src\Dialogs\TrackProperties.cpp" />
     <ClCompile Include="src\PaneCollection.cpp" />
     <ClCompile Include="src\Panes\Pane.cpp" />
     <ClCompile Include="src\Controls\ScrollBar.cpp" />
@@ -207,6 +208,7 @@
     <ClInclude Include="src\Controls\TrackEditor\TrackEditorTime.h" />
     <ClInclude Include="src\Controls\TrackingToolTip.h" />
     <ClInclude Include="src\Dialogs\Preferences.h" />
+    <ClInclude Include="src\Dialogs\TrackProperties.h" />
     <ClInclude Include="src\PaneCollection.h" />
     <ClInclude Include="src\Panes\Pane.h" />
     <ClInclude Include="src\Controls\ScrollBar.h" />

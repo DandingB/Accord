@@ -14,13 +14,15 @@
 
 #define CMD_OK 100
 
+// Global main window handle
+extern HWND g_hMainWnd;
+
 class Dialog_Preferences
 {
 public:
 	static BOOL	m_bIsRegistered;
 
 	HWND m_hWnd;
-	HWND m_hWndParent;
 
 	HWND m_BtnOK;
 	HWND m_hDeviceOptionText;
@@ -37,10 +39,8 @@ public:
 
 	HWND m_hTextBox;
 
-
-
 public:
-	Dialog_Preferences(HWND parent, HINSTANCE hInstance, std::wstring text, UINT width, UINT height);
+	Dialog_Preferences(HINSTANCE hInstance);
 	~Dialog_Preferences();
 
 protected:

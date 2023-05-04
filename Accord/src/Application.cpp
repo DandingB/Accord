@@ -36,7 +36,7 @@ INT Application::Application(HINSTANCE hInstance)
 
 BOOL Application::Initialize(HINSTANCE hInstance)
 {
-	SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+	//SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
 	// Register main window class
 	if (!RegisterWindowClass(hInstance))

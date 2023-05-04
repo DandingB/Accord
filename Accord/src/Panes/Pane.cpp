@@ -4,12 +4,14 @@ BOOL PaneBase::m_bIsRegistered = PaneBase::RegisterWndClass();
 
 PaneBase::PaneBase()
 {
-	ID = 0;
+	m_hMainWnd = NULL;
 	m_hWnd = NULL;
+	ID = 0;
 }
 
 PaneBase::PaneBase(HWND parent, HINSTANCE hInstance, std::wstring text, UINT width, UINT height, int id)
 {
+	m_hMainWnd = NULL;
 	m_hWnd = CreateWindowExW(NULL, PANE_CLASS, text.c_str(), WS_POPUPWINDOW | WS_CAPTION | WS_VISIBLE | WS_THICKFRAME | WS_CLIPCHILDREN , CW_USEDEFAULT, CW_USEDEFAULT, width, height, parent, NULL, hInstance, this);
 	ID = id;
 }

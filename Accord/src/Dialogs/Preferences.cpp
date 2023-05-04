@@ -23,13 +23,24 @@ BOOL Dialog_Preferences::RegisterWndClass()
 	return 1;
 }
 
-Dialog_Preferences::Dialog_Preferences(HWND parent, HINSTANCE hInstance, std::wstring text, UINT width, UINT height)
+Dialog_Preferences::Dialog_Preferences( HINSTANCE hInstance )
 {
-	m_hWnd = CreateWindowW(PREFDIAG_CLASS, text.c_str(), WS_POPUPWINDOW | WS_CAPTION | WS_VISIBLE, GetSystemMetrics(SM_CXSCREEN) / 2 - (width/2), GetSystemMetrics(SM_CYSCREEN) / 2 - (height/2), width, height, parent, NULL, hInstance, this);
-	m_hWndParent = parent;
-	EnableWindow(parent, FALSE);
+	m_BtnOK = NULL;
+	m_hTextBox = NULL;
+	m_hDeviceOptionText = NULL;
+	m_hDeviceOption = NULL;
+	m_hLengthText = NULL;
+	m_hLength = NULL;
+	m_hBPMText = NULL;
+	m_hBPM = NULL;
+	m_hTSText = NULL;
+	m_hTS = NULL;
 
+	int width = 500;
+	int height = 500;
 
+	m_hWnd = CreateWindowW(PREFDIAG_CLASS, L"Preferences", WS_POPUPWINDOW | WS_CAPTION | WS_VISIBLE, GetSystemMetrics(SM_CXSCREEN) / 2 - (width/2), GetSystemMetrics(SM_CYSCREEN) / 2 - (height/2), width, height, g_hMainWnd, NULL, hInstance, this);
+	EnableWindow(g_hMainWnd, FALSE);
 }
 
 Dialog_Preferences::~Dialog_Preferences()
@@ -41,7 +52,6 @@ void Dialog_Preferences::OnCreate(HWND hWnd)
 
 	m_BtnOK = CreateWindow(CTRLCLASS_BUTTON, TEXT("OK"), WS_CHILD | WS_VISIBLE, 500-105, 500-70, 80, 22, hWnd, (HMENU)CMD_OK, NULL, NULL);
 	m_hTextBox = CreateWindow(CTRLCLASS_TEXTBOX, TEXT("TestTedst"), WS_CHILD | WS_VISIBLE, 500-400, 500-70, 150, 22, hWnd, NULL, NULL, NULL);
-
 
 	int device = PaneCollection::m_Pane_TrackEditor->m_TrackEditor->Doc().m_InputDevice;
 	m_hDeviceOptionText = CreateWindow(TEXT("Static"), TEXT("Device:"), WS_CHILD | WS_VISIBLE, 5, 100, 80, 20, hWnd, NULL, NULL, NULL);
@@ -121,7 +131,7 @@ LRESULT CALLBACK Dialog_Preferences::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPA
 			double TS = std::stoi(TSStr);
 			PaneCollection::m_Pane_TrackEditor->m_TrackEditor->Doc().m_TimeSignatureNom = TS;
 
-			PaneCollection::m_Pane_TrackEditor->m_TrackEditor->UpdateGraphics();
+			PaneCollection::m_Pane_TrackEditor->m_TrackEditor->Invalidate();
 
 			SendMessageW(hWnd, WM_CLOSE, 0, 0);
 		}
@@ -134,7 +144,7 @@ LRESULT CALLBACK Dialog_Preferences::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPA
 	}
 	case WM_CLOSE:
 	{
-		EnableWindow(dialog->m_hWndParent, TRUE);	
+		EnableWindow(g_hMainWnd, TRUE);
 		break;
 	}
 	case WM_PAINT:

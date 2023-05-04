@@ -1,13 +1,12 @@
 #pragma once
-#include "Common.h"
+#define NOMINMAX
 
+#include "Common.h"
 #include <Windows.h>
 #include <windowsx.h>
 #include <tchar.h>
-#include <map>
-#include <unordered_map>
-#include <fstream>
 #include <string>
+
 
 #define CTRLCLASS_TEXTBOX  _T("TextControl")
 

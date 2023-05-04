@@ -23,6 +23,11 @@ void ImportAudioClip(std::wstring filename)
 	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->AddClip({ 1,((float)clip->m_Data->m_Data.size() / (float)clip->m_Data->m_SampleRate),1, std::string(clip->m_Name.begin(), clip->m_Name.end()), clip }, 0);
 }
 
+void InvalidateTrackEditor()
+{
+	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->Invalidate();
+}
+
 
 void PaneCollection::CreatePanes(HWND parent, HWND dockHost, HINSTANCE hInstance)
 {

@@ -1,40 +1,5 @@
 #include "Controls/TrackEditor/TrackEditorTracks.h"
 
-HWND CreateTrackingToolTip2(int toolID, HWND hDlg, std::wstring pText, TOOLINFO& tool)
-{
-	// Create a tooltip.
-	HWND hwndTT = CreateWindowEx(WS_EX_TOPMOST, TOOLTIPS_CLASS, NULL,
-		WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP,
-		CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
-		hDlg, NULL, GetModuleHandle(NULL), NULL);
-
-	if (!hwndTT)
-	{
-		return NULL;
-	}
-
-	// Set up the tool information. In this case, the "tool" is the entire parent window.
-
-	tool.cbSize = sizeof(TOOLINFO);
-	tool.uFlags = TTF_IDISHWND | TTF_TRACK | TTF_ABSOLUTE;
-	tool.hwnd = hDlg;
-	tool.hinst = GetModuleHandle(NULL);
-	tool.lpszText = const_cast<LPWSTR>(pText.c_str());
-	tool.uId = (UINT_PTR)hDlg;
-
-
-	tool.rect.right = 200;
-	tool.rect.bottom = 1000;
-	//GetClientRect(hDlg, &tool.rect);
-
-	// Associate the tooltip with the tool window.
-
-	SendMessage(hwndTT, TTM_ADDTOOL, 0, (LPARAM)(LPTOOLINFO)&tool);
-
-	return hwndTT;
-}
-
-
 BOOL TrackEditorTracks::m_bIsRegistered = TrackEditorTracks::RegisterWndClass();
 
 TrackEditorTracks::TrackEditorTracks(HWND parent, std::wstring text, UINT x, UINT y, UINT width, UINT height)
@@ -232,7 +197,7 @@ void TrackEditorTracks::OnMouseDown(short mX, short mY, bool rClick)
 	m_mLastPosY = mY;
 }
 
-void TrackEditorTracks::OnMouseMove(short mX, short mY)
+void TrackEditorTracks::OnMouseMove(short mX, short mY, bool bShiftDown)
 {
 	short mXDiff = mX - m_mLastPosX;
 	short mYDiff = mY - m_mLastPosY;
@@ -261,12 +226,35 @@ void TrackEditorTracks::OnMouseMove(short mX, short mY)
 	if (m_Resizing)
 	{
 		Track& track = Doc().m_Tracks[m_ResizingTrack];
-		track.m_TrackHeight += mYDiff;
 
-		if (track.m_TrackHeight < 32)
-			track.m_TrackHeight = 32;
+		if (bShiftDown and m_ResizingTrack != Doc().m_Tracks.size() - 1)
+		{
+			Track& track2 = Doc().m_Tracks[m_ResizingTrack + 1];
 
-		//InvalidateRect(m_hWnd, NULL, FALSE);
+			track.m_TrackHeight += mYDiff;
+			track2.m_TrackHeight -= mYDiff;
+
+			if (track.m_TrackHeight < MIN_TRACKHEIGHT)
+			{
+				track2.m_TrackHeight += track.m_TrackHeight - MIN_TRACKHEIGHT;
+				track.m_TrackHeight = MIN_TRACKHEIGHT;
+			}
+
+			if (track2.m_TrackHeight < MIN_TRACKHEIGHT)
+			{
+				track.m_TrackHeight += track2.m_TrackHeight - MIN_TRACKHEIGHT;
+				track2.m_TrackHeight = MIN_TRACKHEIGHT;
+			}
+
+		}
+		else
+		{
+			track.m_TrackHeight += mYDiff;
+			if (track.m_TrackHeight < MIN_TRACKHEIGHT)
+				track.m_TrackHeight = MIN_TRACKHEIGHT;
+
+		}
+
 		InvalidateRect(m_TrackEditorRef->m_hWnd, NULL, FALSE);
 	}
 
@@ -313,7 +301,7 @@ void TrackEditorTracks::OnCommand(short cmd)
 			auto it = Doc().m_Tracks.begin() + Doc().m_SelTrack;
 			std::rotate(it - 1, it, it + 1);
 			Doc().m_SelTrack--;
-			m_TrackEditorRef->UpdateGraphics();
+			m_TrackEditorRef->Invalidate();
 		}
 		return;
 
@@ -325,7 +313,7 @@ void TrackEditorTracks::OnCommand(short cmd)
 			auto it = Doc().m_Tracks.begin() + Doc().m_SelTrack;
 			std::rotate(it, it + 1, it + 2);
 			Doc().m_SelTrack++;
-			m_TrackEditorRef->UpdateGraphics();
+			m_TrackEditorRef->Invalidate();
 		}
 		return;
 	}
@@ -337,7 +325,7 @@ void TrackEditorTracks::OnCommand(short cmd)
 		{
 		case IDYES:
 			Doc().m_Tracks.erase(Doc().m_Tracks.begin() + Doc().m_SelTrack);
-			m_TrackEditorRef->UpdateGraphics();
+			m_TrackEditorRef->Invalidate();
 			break;
 		case IDNO:
 			break;
@@ -347,7 +335,7 @@ void TrackEditorTracks::OnCommand(short cmd)
 
 	if (cmd == CMD_TRACKPROPS)
 	{
-
+		Dialog_TrackProperties* pref = new Dialog_TrackProperties(GetModuleHandle(NULL), &Doc().m_Tracks[Doc().m_SelTrack]);
 		return;
 	}
 
@@ -361,7 +349,7 @@ void TrackEditorTracks::OnCommand(short cmd)
 	if (cmd == CMD_TRACKDISPLAY_CLIPS)
 	{
 		Doc().m_Tracks[Doc().m_SelTrack].m_TrackDisplay = TrackDisplayType::CLIPS;
-		m_TrackEditorRef->UpdateGraphics();
+		m_TrackEditorRef->Invalidate();
 		return;
 	}
 
@@ -370,7 +358,7 @@ void TrackEditorTracks::OnCommand(short cmd)
 		short iAutomation = cmd - CMD_TRACKDISPLAY_AUTOMATION;
 		Doc().m_Tracks[Doc().m_SelTrack].m_TrackDisplay = TrackDisplayType::AUTOMATION;
 		Doc().m_Tracks[Doc().m_SelTrack].m_CurrentAutomation = iAutomation;
-		m_TrackEditorRef->UpdateGraphics();
+		m_TrackEditorRef->Invalidate();
 	}
 
 }
@@ -400,9 +388,6 @@ LRESULT CALLBACK TrackEditorTracks::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPAR
 		TrackEditorTracks* control = (TrackEditorTracks*)(CrtStrPtr->lpCreateParams);
 		SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)control);
 		control->m_hWnd = hWnd;
-
-		control->m_hwndTrackingTT = CreateTrackingToolTip2(69, control->m_hWnd, L"Test", control->m_toolItem);
-
 
 		return 0;
 	}
@@ -453,9 +438,9 @@ LRESULT CALLBACK TrackEditorTracks::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPAR
 		mX = GET_X_LPARAM(lp);
 		mY = GET_Y_LPARAM(lp);
 
-		ReleaseCapture();
 		control->m_Resizing = false;
 
+		ReleaseCapture();
 		InvalidateRect(hWnd, NULL, FALSE);
 
 		return 0;
@@ -481,37 +466,8 @@ LRESULT CALLBACK TrackEditorTracks::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPAR
 		mX = GET_X_LPARAM(lp);
 		mY = GET_Y_LPARAM(lp);
 
-		POINT p;
-		GetCursorPos(&p);
-
-
-		if (!control->m_TrackingMouse)   // The mouse has just entered the window.
-		{ 
-			TRACKMOUSEEVENT tme = { sizeof(TRACKMOUSEEVENT) };
-			tme.hwndTrack = hWnd;
-			tme.dwFlags = TME_LEAVE;
-
-			TrackMouseEvent(&tme);
-
-			SendMessage(control->m_hwndTrackingTT, TTM_TRACKACTIVATE, (WPARAM)TRUE, (LPARAM)&control->m_toolItem);
-			control->m_TrackingMouse = true;
-		}
-
-
-		control->m_toolItem.lpszText = const_cast<LPWSTR>(L"Test");
-		SendMessage(control->m_hwndTrackingTT, TTM_SETTOOLINFO, 0, (LPARAM)&control->m_toolItem);
-		SendMessage(control->m_hwndTrackingTT, TTM_TRACKPOSITION, 0, (LPARAM)MAKELONG(p.x + 10, p.y + 10));
-
-		control->OnMouseMove(mX, mY);
-
+		control->OnMouseMove(mX, mY, (wp & MK_SHIFT));
 		return 0;
-	}
-	case WM_MOUSELEAVE: // The mouse pointer has left our window. Deactivate the tooltip.
-	{
-		SendMessage(control->m_hwndTrackingTT, TTM_TRACKACTIVATE, (WPARAM)FALSE, (LPARAM)&control->m_toolItem);
-		control->m_TrackingMouse = false;
-
-		return FALSE;
 	}
 	case WM_MOUSEWHEEL:
 	{

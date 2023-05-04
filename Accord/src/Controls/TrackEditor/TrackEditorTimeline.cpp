@@ -144,7 +144,7 @@ void TrackEditorTimeline::Paint(HWND hWnd)
 	EndPaint(hWnd, &ps);
 }
 
-void TrackEditorTimeline::UpdateGraphics()
+void TrackEditorTimeline::Invalidate()
 {
 }
 

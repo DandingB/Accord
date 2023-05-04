@@ -4,9 +4,6 @@
 #include <Windows.h>
 #include <windowsx.h>
 #include <tchar.h>
-#include <map>
-#include <unordered_map>
-#include <fstream>
 #include <string>
 #include <vector>
 

@@ -34,7 +34,7 @@ public:
 	~TrackEditorTimeline();
 
 	void SetPosition(UINT x, UINT y, UINT width, UINT height);
-	void UpdateGraphics();
+	void Invalidate();
 
 	inline Document& Doc();
 

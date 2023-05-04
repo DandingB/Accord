@@ -4,33 +4,26 @@
 #include <Windows.h>
 #include <windowsx.h>
 #include <tchar.h>
-#include <map>
-#include <unordered_map>
-#include <fstream>
 #include <string>
 #include <vector>
 
+#include "Dialogs/TrackProperties.h"
 #include "Controls/TrackEditor/TrackEditor.h"
 #include "Controls/TrackEditor/TrackControls.h"
 
 #define TTREditor  _T("TTREditor")
+#define MIN_TRACKHEIGHT 32
 
 #define CMD_DELETETRACK 1
 #define CMD_TRACKUP 2
 #define CMD_TRACKDN 3
 #define CMD_TRACKPROPS 4
 
-
-
 class TrackEditorTracks
 {
 public:
 	static BOOL	m_bIsRegistered;
 	HWND		m_hWnd;
-
-	HWND m_hwndTrackingTT;
-	TOOLINFO m_toolItem = { 0 };
-	bool m_TrackingMouse = false;
 
 	// Last mouse position
 	unsigned m_mLastPosX = 0;
@@ -60,7 +53,7 @@ protected:
 	void Paint(HWND hWnd);
 
 	void OnMouseDown(short mX, short mY, bool rClick);
-	void OnMouseMove(short mX, short mY);
+	void OnMouseMove(short mX, short mY, bool bShiftDown);
 
 	void OnTrackDown(short mX, short mY, int track);
 	void OnTrackMove(short mX, short mY, int track);

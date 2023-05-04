@@ -26,7 +26,6 @@ void Textbox::Paint(HWND hwnd, TextboxData data)
 	HFONT hFont = CreateFontW(16, 0, 0, 0, FW_DONTCARE, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_OUTLINE_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, VARIABLE_PITCH, TEXT("Segoe UI"));
 	SelectObject(hdc, hFont);
 
-
 	if (GetFocus() == hwnd)
 	{
 		HBRUSH brush1 = CreateSolidBrush(RGB(20, 20, 20));
@@ -53,7 +52,6 @@ void Textbox::Paint(HWND hwnd, TextboxData data)
 
 	InflateRect(&rect, -1, -1);
 	selRect = rect;
-
 
 	if (data.cursor != 0)
 	{
@@ -88,21 +86,12 @@ void Textbox::Paint(HWND hwnd, TextboxData data)
 		}
 	}
 
-
 	GetClientRect(hwnd, &rect);
 	InflateRect(&rect, -1, -1);
 	DrawText(hdc, data.text.c_str(), -1, &rect, DT_SINGLELINE | DT_VCENTER);
 
-
 	DeleteObject(hFont);
-
-	if (GetFocus() == hwnd)
-	{
-		//SetCaretPos(
-	}
-
 	EndPaint(hwnd, &ps);
-
 }
 
 int Textbox::GetCharFromPoint(POINT pt, std::wstring str, HWND hWnd)
@@ -137,8 +126,6 @@ int Textbox::GetCharFromPoint(POINT pt, std::wstring str, HWND hWnd)
 		charIndex++;
 	}
 
-
-
 	// Cleanup
 	SelectObject(hdc, hFont);
 	ReleaseDC(hWnd, hdc);
@@ -155,8 +142,12 @@ LRESULT CALLBACK Textbox::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 	{
 	case WM_CREATE:
 	{
+		CREATESTRUCT* CrtStrPtr = (CREATESTRUCT*)lp;
+		
 		TextboxData* txt = new TextboxData;
 		txt->cursor = 0;
+		txt->text = std::wstring(CrtStrPtr->lpszName);
+
 		SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)txt);
 
 		return 0;
@@ -186,8 +177,6 @@ LRESULT CALLBACK Textbox::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 				//wchar_t* cb;
 				//int len, slen;
 
-				////InputWndDelete(hWnd);
-
 				//OpenClipboard(NULL);
 				//h = GetClipboardData(CF_UNICODETEXT);
 
@@ -201,7 +190,6 @@ LRESULT CALLBACK Textbox::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 
 				//GlobalUnlock(h);
 				//CloseClipboard();
-				//InputWndRedraw(hWnd);
 			}
 			break;
 
@@ -230,52 +218,56 @@ LRESULT CALLBACK Textbox::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 
 			InvalidateRect(hWnd, NULL, TRUE);
 			break;
-
-		case VK_HOME:
-
-			break;
-
-		case VK_END:
-			break;
-
-		case VK_DELETE:
-
-			break;
-
-		case VK_BACK:
-
-			break;
 		}
+
+		SetWindowText(hWnd, data->text.c_str());
+
 		break;
 	}
 	case WM_CHAR:
 	{
+		// If multiple chars are marked, remove them first
+		if (data->cursor != data->select)
+		{
+			if (data->cursor < data->select)
+				data->text.erase(data->text.begin() + data->cursor, data->text.begin() + data->select);
+			else
+				data->text.erase(data->text.begin() + data->select, data->text.begin() + data->cursor);
+		}
+
 		if (wp < VK_SPACE)
 		{
 			if (wp == VK_BACK) // Backspace
 			{
-				if (data->cursor != 0)
+				if (data->cursor != 0 and data->cursor == data->select)
 				{
 					data->text.erase(data->text.begin() + data->cursor - 1);
 					data->cursor--;
-					data->select = data->cursor;
-					InvalidateRect(hWnd, NULL, TRUE);
+					
 				}
 			}
+			goto skipInsert;
 			return 0;
 		}
-
+		// Insert character at cursor
 		data->text.insert(data->text.begin() + data->cursor, (WCHAR)wp);
 		data->cursor += 1;
-		data->select = data->cursor;
+		data->select += 1;
+
+		skipInsert:
+		data->select = std::min(data->cursor, data->select);
+		data->cursor = data->select;
+
+		SetWindowText(hWnd, data->text.c_str());
 		InvalidateRect(hWnd, NULL, TRUE);
+
 		return 0;
 	}
 	case WM_LBUTTONDOWN:
 	{
 		SetFocus(hWnd);
 		SetCapture(hWnd);
-
+		
 		POINT mousePos; // the mouse position
 		mousePos.x = LOWORD(lp);
 		mousePos.y = HIWORD(lp);
@@ -287,7 +279,6 @@ LRESULT CALLBACK Textbox::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 		data->selecting = true;
 
 		InvalidateRect(hWnd, NULL, TRUE);
-
 		return 0;
 	}
 	case WM_LBUTTONUP:
@@ -305,14 +296,6 @@ LRESULT CALLBACK Textbox::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 	}
 	case WM_MOUSEMOVE:
 	{
-		TRACKMOUSEEVENT tme;
-		tme.cbSize = sizeof(TRACKMOUSEEVENT);
-		tme.dwFlags = TME_LEAVE;
-		tme.hwndTrack = hWnd;
-
-		TrackMouseEvent(&tme);
-
-
 		if (data->selecting)
 		{
 			POINT mousePos; // the mouse position
@@ -322,8 +305,8 @@ LRESULT CALLBACK Textbox::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 			int charIndex = GetCharFromPoint(mousePos, data->text, hWnd);
 			data->cursor = charIndex;
 
-			std::wstring test = L"cursor: " + std::to_wstring(data->cursor) + L"  select: " + std::to_wstring(data->select) + L"\n";
-			OutputDebugString(test.c_str());
+			//std::wstring test = L"cursor: " + std::to_wstring(data->cursor) + L"  select: " + std::to_wstring(data->select) + L"\n";
+			//OutputDebugString(test.c_str());
 
 			if (data->lastcursor != data->cursor)	
 				InvalidateRect(hWnd, NULL, TRUE);

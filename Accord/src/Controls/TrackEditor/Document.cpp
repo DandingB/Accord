@@ -101,7 +101,7 @@ HitTestResult DocumentHitTest(short mX, short mY, Document& doc)
 	// Is track displaying automation? Check for keyframes
 	if (track.m_TrackDisplay == TrackDisplayType::AUTOMATION)
 	{
-		for (int i = track.GetCurrentAutomation().m_Keyframes.size() - 1; i >= 0; i--)
+		for (int i = (int)track.GetCurrentAutomation().m_Keyframes.size() - 1; i >= 0; i--)
 		{
 			if (KeyBodyIntersection(mX, mY, result.iTrack, i, doc))
 			{

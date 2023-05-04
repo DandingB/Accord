@@ -31,11 +31,6 @@ LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 		return TimeDisplayDecimal(hWnd);
 	case ID_TIMEDISPLAY_BEATSANDBARS:
 		return TimeDisplayBeatsAndBars(hWnd);
-	case ID_PLAYBACK_PLAY:
-	{
-		if (PaneCollection::m_Pane_TrackEditor->m_TrackEditor->m_hWnd == GetFocus())
-			return SendMessage(GetFocus(), WM_COMMAND, MAKEWPARAM(ID_PLAYBACK_PLAY, 0), (LPARAM)hWnd); // Message is handled by the focused window
-	}
 	case ID_PLAYBACK_STOP:
 		return Stop();
 	case ID_PLAYBACK_RECORD:
@@ -275,7 +270,7 @@ inline LRESULT Commands::Split()
 		}
 	}
 
-	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->UpdateGraphics();
+	InvalidateTrackEditor();
 	return 0;
 }
 
@@ -302,7 +297,7 @@ inline LRESULT Commands::TrimFront()
 		}
 	}
 
-	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->UpdateGraphics();
+	InvalidateTrackEditor();
 
 	return FALSE;
 }
@@ -324,7 +319,7 @@ inline LRESULT Commands::TrimBack()
 		}
 	}
 
-	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->UpdateGraphics();
+	InvalidateTrackEditor();
 
 	return FALSE;
 }
@@ -351,7 +346,7 @@ LRESULT Commands::AlignKeyValues()
 		}
 	}
 
-	trackeditor->UpdateGraphics();
+	InvalidateTrackEditor();
 	return FALSE;
 }
 
@@ -377,13 +372,13 @@ LRESULT Commands::AlignKeyTime()
 		}
 	}
 
-	trackeditor->UpdateGraphics();
+	InvalidateTrackEditor();
 	return FALSE;
 }
 
 inline LRESULT Commands::OpenPreferences(HWND hWnd)
 {
-	Dialog_Preferences* pref = new Dialog_Preferences(hWnd, GetModuleHandle(NULL), L"Preferences", 500, 500);
+	Dialog_Preferences* pref = new Dialog_Preferences(GetModuleHandle(NULL));
 	return 0;
 }
 
@@ -394,7 +389,7 @@ inline LRESULT Commands::TimeDisplayDecimal(HWND hWnd)
 	CheckMenuItem(menu, ID_TIMEDISPLAY_BEATSANDBARS, MF_BYCOMMAND | MF_UNCHECKED);
 
 	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->m_Document.m_TimeDisplay = TimeDisplay::DECIMAL;
-	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->UpdateGraphics();
+	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->Invalidate();
 
 	InvalidateRect(PaneCollection::m_Pane_TrackEditor->m_Timeline->m_hWnd, NULL, FALSE);
 
@@ -409,7 +404,7 @@ inline LRESULT Commands::TimeDisplayBeatsAndBars(HWND hWnd)
 	CheckMenuItem(menu, ID_TIMEDISPLAY_DECIMAL, MF_BYCOMMAND | MF_UNCHECKED);
 
 	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->m_Document.m_TimeDisplay = TimeDisplay::BEATS_AND_BARS;
-	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->UpdateGraphics();
+	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->Invalidate();
 
 	InvalidateRect(PaneCollection::m_Pane_TrackEditor->m_Timeline->m_hWnd, NULL, FALSE);
 
@@ -425,7 +420,7 @@ inline LRESULT Commands::Play()
 	track1.m_Clips.erase(track1.m_Clips.begin() + selClip);
 
 	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->m_Document.m_Tracks[1].m_Clips.push_back(clip);
-	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->UpdateGraphics();
+	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->Invalidate();
 
 	//m_pWaveform->m_Editor->audiocontext->Play(m_pWaveform->m_Editor->data, m_pWaveform->m_Editor->pThumb);
 	//m_pWaveform->m_Editor->audiocontext->m_SamplePos = m_pWaveform->m_Editor->pThumb;
@@ -444,7 +439,7 @@ inline LRESULT Commands::Stop()
 	//clip.m_StartPos += BlockTime;
 	//clip.m_AudioStartPos += BlockTime;
 
-	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->UpdateGraphics();
+	InvalidateTrackEditor();
 
 	//m_pWaveform->m_Editor->audiocontext->Stop();
 	return 0;
@@ -479,10 +474,6 @@ inline LRESULT Commands::Metronome(HWND hWnd)
 inline LRESULT Commands::ShowTrackEditor(HWND hWnd)
 {
 	ShowWindow(PaneCollection::m_Pane_TrackEditor->m_hWnd, SW_SHOWNORMAL);
-
-	//HDHNODE hCodeEditorNode = DockHost_Dock(g_hDockHost, PaneCollection::m_Pane_TrackEditor->m_hWnd, DH_CENTER);
-	//DockHost_SetNodeResizability(hCodeEditorNode, DH_DEFAULT_RESIZABILITY + 1, TRUE);
-
 	return 0;
 }
 

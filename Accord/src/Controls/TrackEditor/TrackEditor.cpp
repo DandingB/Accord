@@ -193,7 +193,7 @@ void TrackEditor::SetUICursorByPosition(short mX, short mY)
 	SetUICursor(cursorPrompt);
 }
 
-void TrackEditor::UpdateGraphics()
+void TrackEditor::Invalidate()
 {
 	InvalidateRect(m_hWnd, NULL, FALSE);
 	InvalidateRect(m_Timeline, NULL, FALSE);
@@ -621,7 +621,7 @@ void TrackEditor::PaintClips(HDC hDC, RECT* client, RECT* prcDirty, BOOL bErase)
 					graphics.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
 					graphics.DrawLine(&pen, prevX, prevY, (INT)client->right, prevY);
 
-					bool keySelected = IsKeySelected(track.GetCurrentAutomation().m_Keyframes.size() - 1, track.GetCurrentAutomation());
+					bool keySelected = IsKeySelected((int)track.GetCurrentAutomation().m_Keyframes.size() - 1, track.GetCurrentAutomation());
 					RECT rKey = { prevX - 4, prevY - 4, prevX + 4, prevY + 4 };
 					RECT rKeyCropped;
 					intersect = IntersectRect(&rKeyCropped, &rKey, &rTrackCropped);
@@ -1062,19 +1062,6 @@ bool TrackEditor::OnCommand(UINT cmd)
 {
 	switch (cmd)
 	{
-	case ID_PLAYBACK_PLAY:
-	{
-		if (m_Playing)
-			Stop();
-		else
-		{
-			RenderAudio();
-			Play();
-		}
-
-		InvalidateRect(m_hWnd, NULL, FALSE);
-		return true;
-	}
 	case ID_EDIT_DELETE:
 	{
 		for (Track& track : Doc().m_Tracks)
@@ -1586,7 +1573,15 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 		{
 			if (wp == VK_SPACE)
 			{
-				
+				if (control->m_Playing)
+					control->Stop();
+				else
+				{
+					control->RenderAudio();
+					control->Play();
+				}
+
+				InvalidateRect(hWnd, NULL, FALSE);
 			}
 		}
 		return 0;

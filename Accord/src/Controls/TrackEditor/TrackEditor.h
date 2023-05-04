@@ -102,7 +102,7 @@ public:
 	void SetPosition(UINT x, UINT y, UINT width, UINT height);
 	void SetUICursor(UICursor cursor);
 	void SetUICursorByPosition(short mX, short mY);
-	void UpdateGraphics();
+	void Invalidate();
 
 	void AddClip(Clip clip, int onTrack);
 	void Play();

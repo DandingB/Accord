@@ -6,9 +6,6 @@
 #include "Controls/TrackEditor/TrackEditorTracks.h"
 #include "Controls/TrackEditor/TrackEditorTime.h"
 
-#include "Controls/TrackEditor/Document.h"
-
-
 class Pane_TrackEditor : public PaneBase
 {
 public:
