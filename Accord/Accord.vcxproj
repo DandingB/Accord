@@ -157,6 +157,7 @@
   <ItemGroup>
     <ClCompile Include="src\Audio\AudioClipManager.cpp" />
     <ClCompile Include="src\Audio\AudioData.cpp" />
+    <ClCompile Include="src\Audio\AudioDeviceDocument.cpp" />
     <ClCompile Include="src\Audio\AudioDevices.cpp" />
     <ClCompile Include="src\Audio\AudioFileReader.cpp" />
     <ClCompile Include="src\Commands.cpp" />
@@ -194,6 +195,7 @@
   <ItemGroup>
     <ClInclude Include="resource.h" />
     <ClInclude Include="src\Audio\AudioClipManager.h" />
+    <ClInclude Include="src\Audio\AudioDeviceDocument.h" />
     <ClInclude Include="src\Audio\CoreAudio.h" />
     <ClInclude Include="src\Commands.h" />
     <ClInclude Include="src\Common.h" />

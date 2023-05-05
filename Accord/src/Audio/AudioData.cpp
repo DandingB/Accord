@@ -13,30 +13,30 @@ AudioData::~AudioData()
 {
 }
 
-float AudioData::GetSample(unsigned i, unsigned channel)
+inline float AudioData::GetSample(SamplePos i, unsigned channel)
 {
-	if (i >= m_nSamples)
+	if (i >= m_nSamples or channel >= m_nChannels)
 		return 0.0f;
 
-	unsigned position = i * m_nChannels + channel;
+	SamplePos position = i * m_nChannels + channel;
 	return m_Data[position];
 }
 
-void AudioData::SetSample(unsigned i, unsigned channel, float value)
+inline void AudioData::SetSample(SamplePos i, unsigned channel, float value)
 {
-	if (i >= m_nSamples)
+	if (i >= m_nSamples or channel >= m_nChannels)
 		return;
 
-	unsigned position = i * m_nChannels + channel;
+	SamplePos position = i * m_nChannels + channel;
 	m_Data[position] = value;
 }
 
-void AudioData::AddSample(unsigned i, unsigned channel, float value)
+void AudioData::AddSample(SamplePos i, unsigned channel, float value)
 {
-	if (i >= m_nSamples)
+	if (i >= m_nSamples or channel >= m_nChannels)
 		return;
 
-	unsigned position = i * m_nChannels + channel;
+	SamplePos position = i * m_nChannels + channel;
 	m_Data[position] += value;
 }
 
@@ -101,13 +101,10 @@ void GenerateMIP2Back(MIP_AudioData*& mip, AudioData* data, int spm)
 
 			float test = data->GetSample(sampleMIPPos, 0);
 			if (test > highest) 
-			{ 
 				highest = data->GetSample(sampleMIPPos, 0); 
-			}
+
 			if (data->GetSample(sampleMIPPos, 0) < lowest) 
-			{ 
 				lowest = data->GetSample(sampleMIPPos, 0); 
-			}
 		}
 
 		mip->m_Peaks.push_back(MIP_Sample(highest, lowest));

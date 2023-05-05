@@ -20,7 +20,7 @@ void ImportAudioClip(std::wstring filename)
 	AudioClipManager::AddClip(clip);
 	PaneCollection::m_Pane->UpdateClipList();
 
-	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->AddClip({ 1,((float)clip->m_Data->m_Data.size() / (float)clip->m_Data->m_SampleRate),1, std::string(clip->m_Name.begin(), clip->m_Name.end()), clip }, 0);
+	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->AddClip({ 1,((float)clip->m_Data->m_Data.size() / (float)clip->m_Data->m_SampleRate),1, std::string(clip->m_Name.begin(), clip->m_Name.end()), false, clip }, 0);
 }
 
 void InvalidateTrackEditor()

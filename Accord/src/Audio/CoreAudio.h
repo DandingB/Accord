@@ -1,6 +1,4 @@
 #pragma once
-#include "Common.h"
-
 #pragma comment(lib, "winmm.lib")
 
 #include <Windows.h>
@@ -12,6 +10,8 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+
+typedef long long SamplePos;
 
 class AudioData;
 struct MIP_AudioData;
@@ -36,9 +36,9 @@ public:
 	AudioData();
 	~AudioData();
 
-	float GetSample(unsigned i, unsigned channel);
-	void SetSample(unsigned i, unsigned channel, float value);
-	void AddSample(unsigned i, unsigned channel, float value);
+	inline float GetSample(SamplePos i, unsigned channel);
+	inline void SetSample(SamplePos i, unsigned channel, float value);
+	void AddSample(SamplePos i, unsigned channel, float value);
 
 };
 
@@ -101,6 +101,10 @@ public:
 
 };
 
+
+/////////
+// Input
+/////////
 
 struct AudioMapEntry
 {

@@ -30,7 +30,7 @@ TrackEditor::TrackEditor(HWND parent, std::wstring text, UINT x, UINT y, UINT wi
 	hbmBackBuffer = CreateCompatibleBitmap(GetDC(m_hWnd), width, height);
 	hbmOldBitmap = NULL;
 
-	m_AudioContext = new AudioDeviceContext(48000, 2);
+	m_AudioContext = new AudioDeviceDocument(48000, 2);
 	m_RecDevice = new AudioRecDevice(Doc().m_InputDevice);
 
 	ReadWAVFile(m_MetronomeUp, L"resources//metronome_up.wav");
@@ -213,7 +213,7 @@ void TrackEditor::Play()
 {
 	if (!m_Playing)
 	{
-		m_AudioContext->Play(&m_PlaybackData, (unsigned)(m_PlayThumbPos * 48000.0));
+		m_AudioContext->Play(&Doc(), (unsigned)(m_PlayThumbPos * 48000.0));
 		m_Playing = true;
 	}
 }
@@ -222,6 +222,11 @@ void TrackEditor::Stop()
 {
 	if (m_Playing)
 	{
+		if (m_AudioContext->m_bPlaying)
+			m_AudioContext->Stop();
+
+		m_Playing = false;
+
 		// Stop ongoing recording
 		if (m_Recording)
 		{
@@ -234,25 +239,21 @@ void TrackEditor::Stop()
 				clip->m_Audio->m_Data->m_nSamples = (unsigned)clip->m_Audio->m_Data->m_Data.size() / clip->m_Audio->m_Data->m_nChannels;
 				clip->m_Audio->m_Data->m_Length = (double)clip->m_Audio->m_Data->m_nSamples / (double)clip->m_Audio->m_Data->m_SampleRate;
 
+				clip->m_Length = clip->m_Audio->m_Data->m_Length;
+
+				clip->m_RecordingClip = false;
 				// Generate MIP data
 				//GenerateMIP(clip->m_Audio->m_MIP, clip->m_Audio->m_Data, 512);
 			}
 			m_RecordingClips.clear();
-
 			m_TimeEditRef->SetTime(m_PlayThumbPos, false);
-
 		}
-
-		if (m_AudioContext->m_bPlaying)
-			m_AudioContext->Stop();
-
-		m_Playing = false;
 	}
 }
 
 void TrackEditor::StartRecording()
 {
-	RenderAudio();
+	//RenderAudio();
 
 	AudioMap map;
 
@@ -273,6 +274,7 @@ void TrackEditor::StartRecording()
 			recordingClip.m_AudioStartPos = m_PlayThumbPos;
 			recordingClip.m_Length = 0.01;
 			recordingClip.m_Text = "Recording " + std::to_string(nClip);
+			recordingClip.m_RecordingClip = true;
 
 			Doc().m_Tracks[iTrack].m_Clips.push_back(recordingClip);
 			Clip* clipRef = &(Doc().m_Tracks[iTrack].m_Clips[Doc().m_Tracks[iTrack].m_Clips.size() - 1]); // Create a reference to clip
@@ -1577,7 +1579,7 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 					control->Stop();
 				else
 				{
-					control->RenderAudio();
+					//control->RenderAudio();
 					control->Play();
 				}
 

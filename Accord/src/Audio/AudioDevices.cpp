@@ -145,7 +145,9 @@ void AudioDeviceContext::MainThread()
 	}
 }
 
-
+//////////////////////
+// AudioRecContext
+//////////////////////
 
 AudioRecDevice::AudioRecDevice(int device)
 {
@@ -261,8 +263,6 @@ void AudioRecDevice::MainThread()
 void AudioRecDevice::ReadFromDataBlock(int block)
 {
 	int samplesRecorded = header[block].dwBytesRecorded / sizeof(uint32_t);
-	//if (samplesRecorded > 0)
-	//{
 
 	for (int i = 0; i < samplesRecorded; i++)
 	{
@@ -277,8 +277,6 @@ void AudioRecDevice::ReadFromDataBlock(int block)
 				entry.m_AudioRef->m_Data.push_back(sample);
 				entry.m_AudioRef->m_nSamples = (int)entry.m_AudioRef->m_Data.size() / entry.m_AudioRef->m_nChannels;
 			}
-
 		}
 	}	
-
 }

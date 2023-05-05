@@ -103,7 +103,6 @@ LRESULT CALLBACK Dialog_TrackProperties::WndProc(HWND hWnd, UINT msg, WPARAM wp,
 		case CMD_PICKCOLOR:
 			CHOOSECOLOR cc;                 // common dialog box structure 
 			static COLORREF acrCustClr[16]; // array of custom colors 
-			HWND hwnd;                      // owner window
 			DWORD rgbCurrent = RGB(dialog->color.r, dialog->color.g, dialog->color.b);
 
 			// Initialize CHOOSECOLOR 

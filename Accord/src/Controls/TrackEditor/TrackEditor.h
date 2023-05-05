@@ -15,6 +15,7 @@
 #include <format>
 
 #include "Audio/AudioClipManager.h"
+#include "Audio/AudioDeviceDocument.h"
 #include "Controls/TrackEditor/TrackEditorTime.h"
 #include "Controls/TrackEditor/Document.h"
 #include "Controls/TrackingToolTip.h"
@@ -42,7 +43,7 @@ public:
 
 	// Playback and recording device context
 	AudioData m_PlaybackData;
-	AudioDeviceContext* m_AudioContext;
+	AudioDeviceDocument* m_AudioContext;
 	AudioRecDevice* m_RecDevice;
 
 	// Metronome variables

@@ -115,6 +115,16 @@ void SoloBtn::Draw(HDC hDC, RECT& rTrack, bool selected, int iTrack, Document& d
 void SoloBtn::OnClick(int iTrack, Document& doc)
 {
 	doc.m_Tracks[iTrack].m_Solo = !doc.m_Tracks[iTrack].m_Solo;
+
+	doc.m_bIsOneTrackSolo = false;
+	for (Track& track : doc.m_Tracks)
+	{
+		if (track.m_Solo)
+		{
+			doc.m_bIsOneTrackSolo = true;
+			break;
+		}
+	}
 }
 
 ////////////////

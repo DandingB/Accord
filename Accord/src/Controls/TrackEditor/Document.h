@@ -1,11 +1,12 @@
 #pragma once
+#include "Common.h"
+
 #include <Windows.h>
 #include <tchar.h>
 #include <string>
 #include <vector>
 #include <algorithm>
 #include <cmath>
-
 
 #include "Audio/AudioClipManager.h"
 
@@ -57,6 +58,8 @@ struct Clip
 	double m_AudioStartPos = 0.0;
 	std::string m_Text;
 
+	bool m_RecordingClip = false;
+
 	AudioClip* m_Audio = nullptr;
 };
 
@@ -74,6 +77,7 @@ struct Track
 	bool m_Record = false;
 
 	TrackDisplayType m_TrackDisplay = TrackDisplayType::CLIPS;
+
 	std::vector<AutomationCurve> m_Automation;
 	int m_CurrentAutomation = 0;
 
@@ -103,6 +107,9 @@ struct Document
 	int m_SelTrack = -1;
 
 	int m_InputDevice = 0;
+
+	// Helper varables
+	std::atomic<bool> m_bIsOneTrackSolo = false;
 };
 
 bool ClipBodyIntersection(short mX, int track, int clip, Document& document);
