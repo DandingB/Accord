@@ -41,13 +41,14 @@
 #define ID_EDIT_ALIGNKEYTIME            40048
 #define ID_EDIT_ALIGNKEYVALUES          40049
 #define ID_FILE_DELETEUNUSED            40056
+#define ID_TRACKS_ADDTRACK              40057
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        109
-#define _APS_NEXT_COMMAND_VALUE         40057
+#define _APS_NEXT_COMMAND_VALUE         40058
 #define _APS_NEXT_CONTROL_VALUE         1001
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

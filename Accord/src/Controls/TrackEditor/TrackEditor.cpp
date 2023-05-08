@@ -519,9 +519,12 @@ void TrackEditor::PaintClips(HDC hDC, RECT* client, RECT* prcDirty, BOOL bErase)
 				DrawTextA(hDC, clip.m_Text.c_str(), -1, &text, DT_VCENTER | DT_SINGLELINE);
 			}
 
+			// TODO: Optimize for performance 
 			InflateRect(&rClip, -1, -1);
 
-			if (clip.m_Audio)
+			intersect = IntersectRect(&rtTextCropped, &rClip, prcDirty);
+
+			if (clip.m_Audio and intersect)
 			{
 				double MIPSampleRate = (double)clip.m_Audio->m_Data->m_SampleRate / (double)clip.m_Audio->m_MIP->spm;
 				double vZoom = track.m_TrackHeight * 1.4;

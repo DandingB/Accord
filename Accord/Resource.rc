@@ -89,6 +89,10 @@ BEGIN
             MENUITEM "Decimal mm:ss \t F6",         ID_TIMEDISPLAY_DECIMAL
         END
     END
+    POPUP "Tracks"
+    BEGIN
+        MENUITEM "Add Track",                   ID_TRACKS_ADDTRACK
+    END
     POPUP "Playback"
     BEGIN
         MENUITEM "Play/Stop \t Space",          ID_PLAYBACK_PLAY

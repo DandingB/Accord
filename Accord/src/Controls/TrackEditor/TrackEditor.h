@@ -43,6 +43,7 @@ public:
 
 	// Playback and recording device context
 	AudioData m_PlaybackData;
+	//AudioDeviceContext* m_AudioContext;
 	AudioDeviceDocument* m_AudioContext;
 	AudioRecDevice* m_RecDevice;
 

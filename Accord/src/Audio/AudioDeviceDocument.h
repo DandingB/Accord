@@ -2,6 +2,14 @@
 #include "CoreAudio.h"
 #include "Controls/TrackEditor/Document.h"
 
+class AudioBuffer
+{
+	std::atomic<SamplePos> m_HeadSample;
+	std::atomic<SamplePos> m_TailSample;
+
+	std::vector<float> m_Samples;
+};
+
 class AudioDeviceDocument
 {
 public:
@@ -15,7 +23,8 @@ public:
 	int m_SampleRate;
 	int m_Channels;
 
-	std::thread m_thread;
+	std::thread m_tOutput;
+	std::thread m_tInput;
 	std::atomic<bool> m_bPlaying;
 	std::atomic<unsigned int> m_nBlockFree;
 	std::condition_variable m_cvBlockNotZero;
@@ -34,7 +43,8 @@ public:
 	void Play(Document* data, unsigned pos);
 	void Stop();
 
-	void MainThread();
-	inline void GetSampleAtPos(SamplePos pos, float& result);
+	void OutputThread();
+	void InputThread();
+	inline void GetSampleAtPos(SamplePos pos, int channel, float& result);
 };
 

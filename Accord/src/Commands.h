@@ -27,6 +27,8 @@ namespace Commands
 	inline LRESULT TimeDisplayDecimal(HWND hWnd);
 	inline LRESULT TimeDisplayBeatsAndBars(HWND hWnd);
 
+	inline LRESULT AddTrack();
+
 	inline LRESULT Play();
 	inline LRESULT Stop();
 	inline LRESULT Record();

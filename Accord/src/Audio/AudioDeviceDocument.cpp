@@ -73,7 +73,7 @@ void AudioDeviceDocument::Play(Document* data, unsigned pos)
 	m_nBlockFree = m_nBlockCount;
 
 	m_bPlaying = true;
-	m_thread = std::thread(&AudioDeviceDocument::MainThread, this);
+	m_tOutput = std::thread(&AudioDeviceDocument::OutputThread, this);
 
 	std::unique_lock<std::mutex> lm(m_muxBlockNotZero);
 	m_cvBlockNotZero.notify_one();
@@ -84,16 +84,9 @@ void AudioDeviceDocument::Stop()
 	if (m_bPlaying)
 	{
 		m_bPlaying = false;
-		m_thread.join();
+		m_tOutput.join();
 
 		ZeroMemory(buffer, sizeof(uint32_t) * m_nBlockCount * m_nBlockSamples * m_Channels);
-
-		//if (m_nBlockFree != 0)
-		//{
-		//	// Wait till the last waveOutProc has been run
-		//	std::unique_lock<std::mutex> lm(m_muxBlockNotZero);
-		//	m_cvBlockNotZero.wait(lm);
-		//}
 	}
 }
 
@@ -111,7 +104,7 @@ void AudioDeviceDocument::waveOutProcWrap(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwI
 	((AudioDeviceDocument*)dwInstance)->waveOutProc(hwo, uMsg, dwParam1, dwParam2);
 }
 
-void AudioDeviceDocument::MainThread()
+void AudioDeviceDocument::OutputThread()
 {
 	while (m_bPlaying)
 	{
@@ -144,7 +137,7 @@ void AudioDeviceDocument::MainThread()
 					iCurrentBlockData = nCurrentBlock + iSample * m_Channels + iChannels;
 
 					float finalSample = 0.0;
-					GetSampleAtPos(iCurrentGloablSample, finalSample);
+					GetSampleAtPos(iCurrentGloablSample, iChannels, finalSample);
 					std::memcpy(&buffer[iCurrentBlockData], &finalSample, sizeof(float));
 				}
 
@@ -172,10 +165,16 @@ void AudioDeviceDocument::MainThread()
 	}
 }
 
-inline void AudioDeviceDocument::GetSampleAtPos(SamplePos pos, float& result)
+void AudioDeviceDocument::InputThread()
 {
-	//auto begin = std::chrono::high_resolution_clock::now();
+	while (m_bPlaying)
+	{
 
+	}
+}
+
+inline void AudioDeviceDocument::GetSampleAtPos(SamplePos pos, int channel, float& result)
+{
 	double time = (double)pos / (double)m_SampleRate;
 	for (Track& track : m_DocumentRef->m_Tracks)
 	{
@@ -185,6 +184,12 @@ inline void AudioDeviceDocument::GetSampleAtPos(SamplePos pos, float& result)
 		if (m_DocumentRef->m_bIsOneTrackSolo and !track.m_Solo)
 			continue;
 
+		double volume = track.m_Automation[0].ValueAtTime(time);
+		double panning = track.m_Automation[1].ValueAtTime(time);
+
+		double channelmap = channel * -4 + 2;
+		double panvalue = panning / channelmap + 0.5;
+
 		for (Clip& clip : track.m_Clips)
 		{
 			if (clip.m_Audio and !clip.m_RecordingClip)
@@ -192,18 +197,10 @@ inline void AudioDeviceDocument::GetSampleAtPos(SamplePos pos, float& result)
 				if (time > clip.m_StartPos and time < clip.m_StartPos + clip.m_Length)
 				{
 					SamplePos audioStartPos = clip.m_AudioStartPos * (double)m_SampleRate;
-					result += clip.m_Audio->m_Data->GetSample(pos - audioStartPos, 0);
+					result += clip.m_Audio->m_Data->GetSample(pos - audioStartPos, 0) * panvalue * volume;
 				}
 			}
 		}
 	}
-
-	//auto end = std::chrono::high_resolution_clock::now();
-
-	//std::wstring str = L"MainThread() took: " + std::to_wstring(std::chrono::duration_cast<std::chrono::nanoseconds>(end - begin).count()) + L" ns!";
-
-	//OutputDebugString(str.c_str());
-	//OutputDebugString(L"\n");
-
 }
 

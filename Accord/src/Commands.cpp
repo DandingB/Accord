@@ -31,6 +31,8 @@ LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 		return TimeDisplayDecimal(hWnd);
 	case ID_TIMEDISPLAY_BEATSANDBARS:
 		return TimeDisplayBeatsAndBars(hWnd);
+	case ID_TRACKS_ADDTRACK:
+		return AddTrack();
 	case ID_PLAYBACK_STOP:
 		return Stop();
 	case ID_PLAYBACK_RECORD:
@@ -408,6 +410,34 @@ inline LRESULT Commands::TimeDisplayBeatsAndBars(HWND hWnd)
 
 	InvalidateRect(PaneCollection::m_Pane_TrackEditor->m_Timeline->m_hWnd, NULL, FALSE);
 
+	return 0;
+}
+
+LRESULT Commands::AddTrack()
+{
+	std::wstring name = L"Track " + std::to_wstring(PaneCollection::m_Pane_TrackEditor->m_TrackEditor->Doc().m_Tracks.size() + 1);
+
+	AutomationCurve volCurve;
+	volCurve.m_Name = L"Volume";
+	volCurve.m_MaxValue = 10.0;
+	volCurve.m_MinValue = 0.0;
+	volCurve.m_DefaultValue = 1.0;
+
+	AutomationCurve panCurve;
+	panCurve.m_Name = L"Panning";
+	panCurve.m_MaxValue = 1.0;
+	panCurve.m_MinValue = -1.0;
+
+	Track newtrack;
+	newtrack.m_TrackHeight = 100;
+	newtrack.m_Name = name;
+	newtrack.m_Automation.push_back(volCurve);
+	newtrack.m_Automation.push_back(panCurve);
+	newtrack.m_Color = { 100,200,200 };
+
+	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->Doc().m_Tracks.push_back(newtrack);
+
+	InvalidateTrackEditor();
 	return 0;
 }
 
