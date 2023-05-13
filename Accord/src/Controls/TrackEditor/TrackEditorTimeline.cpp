@@ -271,7 +271,7 @@ LRESULT CALLBACK TrackEditorTimeline::WndProc(HWND hWnd, UINT msg, WPARAM wp, LP
 
 		if (control->m_DragMoveThumb)
 		{
-			short mXDiff = mX - control->m_mLastPosX;
+			//short mXDiff = mX - control->m_mLastPosX;
 			float x = (float)mX * control->Doc().m_Zoom + control->Doc().m_HorzPos;
 
 			if (x < 0)
@@ -302,7 +302,7 @@ LRESULT CALLBACK TrackEditorTimeline::WndProc(HWND hWnd, UINT msg, WPARAM wp, LP
 		RECT rClient;
 		GetClientRect(hWnd, &rClient);
 
-		double wheel = (SHORT)-HIWORD(wp);
+		//double wheel = (SHORT)-HIWORD(wp);
 
 		return 0;
 	}

@@ -1,6 +1,9 @@
 #pragma once
 #include "CoreAudio.h"
 #include "Controls/TrackEditor/Document.h"
+#include "VST3/Plugin.h"
+
+extern Plugin_VST3 plugin;
 
 class AudioBuffer
 {
@@ -17,7 +20,7 @@ public:
 	WAVEHDR* header;
 
 	Document* m_DocumentRef; // The document we will be playing from
-	uint32_t* buffer;		 // The audio buffers
+	float* buffer;		 // The audio buffers
 
 	SamplePos m_SamplePos = 0;
 	int m_SampleRate;
@@ -34,13 +37,15 @@ public:
 	int m_nBlockSamples;
 	int m_nBlockCurrent;
 
+	PlugAudioBuffer plugbuffer = { 512, 2 };
+
 	AudioDeviceDocument(unsigned samplerate, unsigned channels);
 	~AudioDeviceDocument();
 
 	void waveOutProc(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 	static void CALLBACK waveOutProcWrap(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 
-	void Play(Document* data, unsigned pos);
+	void Play(Document* data, SamplePos pos);
 	void Stop();
 
 	void OutputThread();

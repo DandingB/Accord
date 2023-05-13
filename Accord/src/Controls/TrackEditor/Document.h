@@ -13,6 +13,7 @@
 enum class UICursor { CURSOR_ARROW, CURSOR_RESIZE_FRONT, CURSOR_RESIZE_BACK, CURSOR_MOVE, CURSOR_KEYADD, CURSOR_KEYMOVE };
 enum class TimeDisplay { DECIMAL, BEATS_AND_BARS };
 enum class TrackDisplayType { CLIPS, AUTOMATION };
+enum class TrackType { AUDIO, MIDI, BUS };
 enum class HitTestBounds { CLIP_BODY, CLIP_FRONT, CLIP_BACK, KEY_BODY, OUT_OF_TRACK, OUT_OF_CLIP };
 
 struct TrackColor

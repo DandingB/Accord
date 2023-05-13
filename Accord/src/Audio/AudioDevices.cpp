@@ -274,8 +274,8 @@ void AudioRecDevice::ReadFromDataBlock(int block)
 		{
 			if (entry.m_DeviceChannel == channel)
 			{
-				entry.m_AudioRef->m_Data.push_back(sample);
-				entry.m_AudioRef->m_nSamples = (int)entry.m_AudioRef->m_Data.size() / entry.m_AudioRef->m_nChannels;
+				entry.m_AudioRef->m_Data[0].push_back(sample);
+				entry.m_AudioRef->m_nSamples = (int)entry.m_AudioRef->m_Data[0].size() / entry.m_AudioRef->m_nChannels;
 			}
 		}
 	}	

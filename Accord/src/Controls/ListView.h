@@ -51,10 +51,8 @@ public:
 	std::vector<Column> m_Columns;
 	std::vector<Item> m_Items;
 
-	std::function<void(std::wstring)> m_FileDropCallback;
-
 public:
-	ListView(HWND parent, std::wstring text, UINT x, UINT y, UINT width, UINT height, ScrollBar* scrollctrl, bool acceptDrag);
+	ListView(HWND parent, std::wstring text, UINT x, UINT y, UINT width, UINT height, ScrollBar* scrollctrl);
 	~ListView();
 
 	void SetPosition(UINT x, UINT y, UINT width, UINT height);

@@ -2,11 +2,12 @@
 
 BOOL ListView::m_bIsRegistered = ListView::RegisterWndClass();
 
-ListView::ListView(HWND parent, std::wstring text, UINT x, UINT y, UINT width, UINT height, ScrollBar* scrollctrl, bool acceptDrag)
+ListView::ListView(HWND parent, std::wstring text, UINT x, UINT y, UINT width, UINT height, ScrollBar* scrollctrl)
 {
 	m_Scrollbar = scrollctrl;
+	// acceptDrag ? WS_EX_ACCEPTFILES : NULL
 	//m_hWnd = CreateWindowW(LIST_CLASS, text.c_str(), WS_VISIBLE | WS_CHILD | WS_TABSTOP, x, y, width, height, parent, NULL, NULL, this);
-	m_hWnd = CreateWindowEx(acceptDrag ? WS_EX_ACCEPTFILES : NULL, LIST_CLASS, text.c_str(), WS_VISIBLE | WS_CHILD | WS_TABSTOP, x, y, width, height, parent, NULL, NULL, this);
+	m_hWnd = CreateWindowEx(NULL, LIST_CLASS, text.c_str(), WS_VISIBLE | WS_CHILD | WS_TABSTOP, x, y, width, height, parent, NULL, NULL, this);
 	SetWindowLongPtr(m_hWnd, GWLP_USERDATA, (LONG_PTR)this);
 
 	m_Scrollbar->SetScrollWindow(m_hWnd);
@@ -216,6 +217,11 @@ LRESULT CALLBACK ListView::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 
 		return 0;
 	}
+	case WM_DESTROY:
+	{
+		RevokeDragDrop(hWnd);
+		break;
+	}
 	case WM_ERASEBKGND:
 		return FALSE; 
 
@@ -308,7 +314,7 @@ LRESULT CALLBACK ListView::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 
 			std::wstring test(&szName[0]); //convert to wstring
 
-			listview->m_FileDropCallback(test);
+			//listview->m_FileDropCallback(test);
 		}
 		DragFinish(hDrop);
 

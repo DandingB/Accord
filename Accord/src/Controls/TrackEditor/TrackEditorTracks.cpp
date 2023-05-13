@@ -199,7 +199,7 @@ void TrackEditorTracks::OnMouseDown(short mX, short mY, bool rClick)
 
 void TrackEditorTracks::OnMouseMove(short mX, short mY, bool bShiftDown)
 {
-	short mXDiff = mX - m_mLastPosX;
+	//short mXDiff = mX - m_mLastPosX;
 	short mYDiff = mY - m_mLastPosY;
 
 	m_MouseOverTrack = -1;
@@ -478,7 +478,7 @@ LRESULT CALLBACK TrackEditorTracks::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPAR
 		mX = GET_X_LPARAM(lp);
 		mY = GET_Y_LPARAM(lp);
 
-		double wheel = (SHORT)-HIWORD(wp);
+		//double wheel = (SHORT)-HIWORD(wp);
 
 		return FALSE;
 	}

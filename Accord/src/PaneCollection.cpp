@@ -1,5 +1,8 @@
 #include "PaneCollection.h"
 
+#include "Docking/CSTB/Win32Util.h"
+#include "Docking/DockHost.h"
+
 DerivedPane* PaneCollection::m_Pane;
 Pane_TrackEditor* PaneCollection::m_Pane_TrackEditor;
 Pane_Waveform* PaneCollection::m_pWaveform;
@@ -10,6 +13,7 @@ void ImportAudioClip(std::wstring filename)
 	if (!clip->LoadAudioFile(filename))
 	{
 		MessageBox(NULL, TEXT("Non-supported format."), TEXT("Error"), MB_ICONERROR);
+		delete clip;
 		return;
 	}
 
@@ -20,7 +24,7 @@ void ImportAudioClip(std::wstring filename)
 	AudioClipManager::AddClip(clip);
 	PaneCollection::m_Pane->UpdateClipList();
 
-	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->AddClip({ 1,((float)clip->m_Data->m_Data.size() / (float)clip->m_Data->m_SampleRate),1, std::string(clip->m_Name.begin(), clip->m_Name.end()), false, clip }, 0);
+	PaneCollection::m_Pane_TrackEditor->m_TrackEditor->AddClip({ 1,((float)clip->m_Data->m_Data[0].size() / (float)clip->m_Data->m_SampleRate),1, std::string(clip->m_Name.begin(), clip->m_Name.end()), false, clip }, 0);
 }
 
 void InvalidateTrackEditor()
@@ -49,7 +53,7 @@ void PaneCollection::CreatePanes(HWND parent, HWND dockHost, HINSTANCE hInstance
 	ShowWindow(m_Pane->m_hWnd, SW_SHOWNORMAL);
 	HDHNODE hSolutionExplorerNode = DockHost_Dock(dockHost, m_Pane->m_hWnd, DH_LEFT);
 
-	m_Pane->m_ListView->m_FileDropCallback = ImportAudioClip;
+	m_Pane->m_FileDropCallback = ImportAudioClip;
 
 	m_pWaveform = new Pane_Waveform(parent, hInstance, TEXT("Waveform"), 500, 180, 0);
 	MakeDockable(m_pWaveform->m_hWnd, dockHost, resizability);
@@ -60,7 +64,7 @@ void PaneCollection::CreatePanes(HWND parent, HWND dockHost, HINSTANCE hInstance
 
 void PaneCollection::ShowTrackEditor(HWND parent, HWND dockHost, HINSTANCE hInstance)
 {
-	int resizability = DH_DEFAULT_RESIZABILITY + 1;
+	//int resizability = DH_DEFAULT_RESIZABILITY + 1;
 	PaneCollection::m_Pane_TrackEditor = new Pane_TrackEditor(parent, hInstance, TEXT("Track Editor"), 300, 300, 0);
 	//MakeDockable(PaneCollection::m_Pane_TrackEditor->m_hWnd, dockHost, resizability);
 	//HDHNODE hCodeEditorNode = DockHost_Dock(dockHost, PaneCollection::m_Pane_TrackEditor->m_hWnd, DH_CENTER);
@@ -70,7 +74,7 @@ void PaneCollection::ReleaseAll()
 {
 	delete m_pWaveform;
 	delete m_Pane_TrackEditor;
-	delete m_Pane;
+	m_Pane->Release(); // COM object
 
 	HINSTANCE hInstance = GetModuleHandle(NULL);
 	UnregisterClass(PANE_CLASS, hInstance);

@@ -30,7 +30,7 @@ public:
 	unsigned m_nSamples;
 	double m_Length; // Length in seconds
 
-	std::vector<float> m_Data;
+	std::vector<std::vector<float>> m_Data;
 
 public:
 	AudioData();

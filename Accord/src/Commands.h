@@ -3,10 +3,6 @@
 
 #include <Windows.h>
 
-#include "PaneCollection.h"
-#include "Audio/AudioClipManager.h"
-#include "Dialogs/Preferences.h"
-
 namespace Commands
 {
 	LRESULT OnCommand(HWND hWnd, UINT cmd);

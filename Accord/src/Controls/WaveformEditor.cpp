@@ -200,8 +200,8 @@ void WaveformEditor::Paint(WaveformEditor* control, HDC hDC, RECT* prcDirty, BOO
 			float x = (i - control->nHorzPos) / control->zoom;
 			float x1 = (i - control->nHorzPos + 1) / control->zoom;
 
-			float y = -vZoom * control->data->m_Data[i] + control->m_BC->m_Height / 2;
-			float y1 = -vZoom * control->data->m_Data[(long long)i + 1] + control->m_BC->m_Height / 2;
+			float y = -vZoom * control->data->m_Data[0][i] + control->m_BC->m_Height / 2;
+			float y1 = -vZoom * control->data->m_Data[0][(long long)i + 1] + control->m_BC->m_Height / 2;
 
 
 			WuDrawLine(control->m_BC, x, y, x1, y1);

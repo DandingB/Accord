@@ -26,14 +26,16 @@ AudioDeviceDocument::AudioDeviceDocument(unsigned samplerate, unsigned channels)
 	pFormat.cbSize = 0;
 
 	// WAVE_MAPPER
-	MMRESULT fs = waveOutOpen(&hWaveOut, WAVE_MAPPER, &pFormat, (DWORD_PTR)waveOutProcWrap, (DWORD_PTR)this, CALLBACK_FUNCTION);
+	MMRESULT res = waveOutOpen(&hWaveOut, WAVE_MAPPER, &pFormat, (DWORD_PTR)waveOutProcWrap, (DWORD_PTR)this, CALLBACK_FUNCTION);
+	if (res != 0)
+		OutputDebugString(L"waveOutOpen failed!");
 
 	// Allocate Wave|Block Memory
 	unsigned blocks_size = m_nBlockCount * m_nBlockSamples * m_Channels;
-	buffer = new uint32_t[blocks_size];
+	buffer = new float[blocks_size];
 	if (buffer == nullptr)
 		return;
-	ZeroMemory(buffer, sizeof(uint32_t) * m_nBlockCount * m_nBlockSamples * m_Channels);
+	ZeroMemory(buffer, sizeof(float) * m_nBlockCount * m_nBlockSamples * m_Channels);
 
 	header = new WAVEHDR[m_nBlockCount];
 	if (header == nullptr)
@@ -45,7 +47,7 @@ AudioDeviceDocument::AudioDeviceDocument(unsigned samplerate, unsigned channels)
 	{
 		unsigned buffer_offset = n * m_nBlockSamples * m_Channels;
 
-		header[n].dwBufferLength = m_nBlockSamples * m_Channels * sizeof(uint32_t);
+		header[n].dwBufferLength = m_nBlockSamples * m_Channels * sizeof(float);
 		header[n].lpData = (LPSTR)(buffer + buffer_offset);
 		header[n].dwFlags = 0L;
 		header[n].dwLoops = 0L;
@@ -61,7 +63,7 @@ AudioDeviceDocument::~AudioDeviceDocument()
 	delete[] header;
 }
 
-void AudioDeviceDocument::Play(Document* data, unsigned pos)
+void AudioDeviceDocument::Play(Document* data, SamplePos pos)
 {
 	waveOutReset(hWaveOut);
 
@@ -138,11 +140,29 @@ void AudioDeviceDocument::OutputThread()
 
 					float finalSample = 0.0;
 					GetSampleAtPos(iCurrentGloablSample, iChannels, finalSample);
-					std::memcpy(&buffer[iCurrentBlockData], &finalSample, sizeof(float));
+					std::memcpy(&plugbuffer.m_Buffer[iChannels][iSample], &finalSample, sizeof(float));
 				}
 
 				iCurrentGloablSample++;
 			}
+
+			Steinberg::FUnknownPtr<Steinberg::Vst::IAudioProcessor> processor = plugin.m_Component;
+
+			plugin.processData.setChannelBuffer(Steinberg::Vst::BusDirections::kInput, 0, 0, plugbuffer.m_Buffer[0]);
+			plugin.processData.setChannelBuffer(Steinberg::Vst::BusDirections::kInput, 0, 1, plugbuffer.m_Buffer[1]);
+			plugin.processData.setChannelBuffer(Steinberg::Vst::BusDirections::kOutput, 0, 0, plugbuffer.m_Buffer[0]);
+			plugin.processData.setChannelBuffer(Steinberg::Vst::BusDirections::kOutput, 0, 1, plugbuffer.m_Buffer[1]);
+
+			if (processor->process(plugin.processData) != Steinberg::kResultOk)
+				return;
+
+			// Interleave left and right channel
+			const int aligendN = m_nBlockSamples - m_nBlockSamples % 2;
+			for (int i = 0; i < aligendN; i += 2)
+			{
+				_mm_storeu_ps(&buffer[nCurrentBlock + i * 2], _mm_unpacklo_ps(_mm_loadu_ps(&plugbuffer.m_Buffer[0][i]), _mm_loadu_ps(&plugbuffer.m_Buffer[1][i])));
+			}
+
 		}
 		else
 			m_SamplePos = 0;
@@ -204,3 +224,23 @@ inline void AudioDeviceDocument::GetSampleAtPos(SamplePos pos, int channel, floa
 	}
 }
 
+//
+//
+//if (m_SamplePos < nDocSamples - m_nBlockSamples)
+//{
+//	for (int iSample = 0; iSample < m_nBlockSamples; iSample++)
+//	{
+//		for (int iChannels = 0; iChannels < m_Channels; iChannels++)
+//		{
+//			iCurrentBlockData = nCurrentBlock + iSample * m_Channels + iChannels;
+//
+//			float finalSample = 0.0;
+//			GetSampleAtPos(iCurrentGloablSample, iChannels, finalSample);
+//			std::memcpy(&buffer[iCurrentBlockData], &finalSample, sizeof(float));
+//		}
+//
+//		iCurrentGloablSample++;
+//	}
+//}
+//else
+//m_SamplePos = 0;

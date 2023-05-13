@@ -1,4 +1,9 @@
+#include "..\..\resource.h"
 #include "Commands.h"
+
+#include "Audio/AudioClipManager.h"
+#include "Dialogs/Preferences.h"
+#include "PaneCollection.h"
 
 LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 {
@@ -182,7 +187,7 @@ inline LRESULT Commands::FileSaveAs(HWND hWnd)
 
 		FILE* file = fopen(test2.c_str(), "wb");
 
-		uint32_t dataLength = (uint32_t)data.m_Data.size() * sizeof(float);
+		uint32_t dataLength = (uint32_t)data.m_Data[0].size() * sizeof(float) * data.m_nSamples;
 		uint32_t totalLen = dataLength + 36;
 		uint32_t chunkLength = 16;
 		uint16_t audioFormat = 3;
@@ -207,8 +212,12 @@ inline LRESULT Commands::FileSaveAs(HWND hWnd)
 		fwrite("data", 4, 1, file);
 		fwrite(&dataLength, 4, 1, file);
 
-		for (float sample : data.m_Data)
-			fwrite(&sample, sizeof(float), 1, file);
+		for (int i = 0; i < data.m_Data[0].size(); i++)
+		{
+			for (unsigned iChannels = 0; iChannels < data.m_nChannels; iChannels++)
+				fwrite(&data.m_Data[iChannels][i], sizeof(float), 1, file);
+
+		}
 
 		fclose(file);
 		return 0;
@@ -226,7 +235,7 @@ LRESULT Commands::DeleteUnusedAudioClips()
 	int i = 0;
 	for (AudioClip* audioclip : AudioClipManager::GetClips())
 	{
-		bool used = false;
+		//bool used = false;
 
 		for (Track& track : trackeditor->Doc().m_Tracks)
 		{

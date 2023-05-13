@@ -1,4 +1,5 @@
 #include "Preferences.h"
+#include "Docking/CSTB/Win32Util.h"
 
 BOOL Dialog_Preferences::m_bIsRegistered = Dialog_Preferences::RegisterWndClass();
 

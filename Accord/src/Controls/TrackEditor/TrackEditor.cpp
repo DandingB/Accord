@@ -37,7 +37,6 @@ TrackEditor::TrackEditor(HWND parent, std::wstring text, UINT x, UINT y, UINT wi
 	ReadWAVFile(m_MetronomeDown, L"resources//metronome_down.wav");
 
 
-	HINSTANCE hInstance = ::GetModuleHandle(NULL);  // get a handle to the app's instance
 	hCursorArrow = LoadCursorW(NULL, IDC_ARROW);
 	hCursorMove = LoadCursorFromFileW(L"resources//grab.cur");
 	hCursorResizeFront = LoadCursorFromFileW(L"resources//resize_front.cur");
@@ -236,7 +235,7 @@ void TrackEditor::Stop()
 			for (Clip* clip : m_RecordingClips)
 			{
 				// Set the final length of the audio clips
-				clip->m_Audio->m_Data->m_nSamples = (unsigned)clip->m_Audio->m_Data->m_Data.size() / clip->m_Audio->m_Data->m_nChannels;
+				clip->m_Audio->m_Data->m_nSamples = (unsigned)clip->m_Audio->m_Data->m_Data[0].size() / clip->m_Audio->m_Data->m_nChannels;
 				clip->m_Audio->m_Data->m_Length = (double)clip->m_Audio->m_Data->m_nSamples / (double)clip->m_Audio->m_Data->m_SampleRate;
 
 				clip->m_Length = clip->m_Audio->m_Data->m_Length;
@@ -266,8 +265,8 @@ void TrackEditor::StartRecording()
 
 			int nClip = (int)AudioClipManager::GetClips().size() + 1;
 
-			double outputLatency = 0.032;
-			double inputLatency = 0.28;
+			//double outputLatency = 0.032;
+			//double inputLatency = 0.28;
 
 			Clip recordingClip; // Create new clip
 			recordingClip.m_StartPos = m_PlayThumbPos;
@@ -285,6 +284,7 @@ void TrackEditor::StartRecording()
 			clipRef->m_Audio->m_MIP = new MIP_AudioData;
 			clipRef->m_Audio->m_MIP->spm = 512;
 			clipRef->m_Audio->m_Data = new AudioData;
+			clipRef->m_Audio->m_Data->m_Data.resize(1);
 			clipRef->m_Audio->m_Data->m_BitDepth = 32;
 			clipRef->m_Audio->m_Data->m_nChannels = 1;
 			clipRef->m_Audio->m_Data->m_SampleRate = 48000;
@@ -1312,16 +1312,16 @@ void TrackEditor::RenderAudio()
 			{
 				for (unsigned j = 0; j < m_MetronomeUp->m_nSamples; j++)
 				{
-					m_PlaybackData.AddSample(startpos + (int)j, 0, m_MetronomeUp->m_Data[j]);
-					m_PlaybackData.AddSample(startpos + (int)j, 1, m_MetronomeUp->m_Data[j]);
+					m_PlaybackData.AddSample(startpos + (int)j, 0, m_MetronomeUp->m_Data[0][j]);
+					m_PlaybackData.AddSample(startpos + (int)j, 1, m_MetronomeUp->m_Data[0][j]);
 				}
 			}
 			else
 			{
 				for (unsigned j = 0; j < m_MetronomeDown->m_nSamples; j++)
 				{
-					m_PlaybackData.AddSample(startpos + (int)j, 0, m_MetronomeDown->m_Data[j]);
-					m_PlaybackData.AddSample(startpos + (int)j, 1, m_MetronomeDown->m_Data[j]);
+					m_PlaybackData.AddSample(startpos + (int)j, 0, m_MetronomeDown->m_Data[0][j]);
+					m_PlaybackData.AddSample(startpos + (int)j, 1, m_MetronomeDown->m_Data[0][j]);
 				}
 			}
 		}
@@ -1361,8 +1361,8 @@ void TrackEditor::RenderAudio()
 						double left = panning / 2 + 0.5;
 						double right = panning / -2 + 0.5;
 
-						m_PlaybackData.AddSample(startpos + (int)i, 0, clip.m_Audio->m_Data->m_Data[i] * left * volume);
-						m_PlaybackData.AddSample(startpos + (int)i, 1, clip.m_Audio->m_Data->m_Data[i] * right * volume);
+						m_PlaybackData.AddSample(startpos + (int)i, 0, clip.m_Audio->m_Data->m_Data[0][i] * left * volume);
+						m_PlaybackData.AddSample(startpos + (int)i, 1, clip.m_Audio->m_Data->m_Data[0][i] * right * volume);
 					}
 				}
 			}

@@ -18,8 +18,8 @@ inline float AudioData::GetSample(SamplePos i, unsigned channel)
 	if (i >= m_nSamples or channel >= m_nChannels)
 		return 0.0f;
 
-	SamplePos position = i * m_nChannels + channel;
-	return m_Data[position];
+	//SamplePos position = i * m_nChannels + channel;
+	return m_Data[channel][i];
 }
 
 inline void AudioData::SetSample(SamplePos i, unsigned channel, float value)
@@ -27,8 +27,8 @@ inline void AudioData::SetSample(SamplePos i, unsigned channel, float value)
 	if (i >= m_nSamples or channel >= m_nChannels)
 		return;
 
-	SamplePos position = i * m_nChannels + channel;
-	m_Data[position] = value;
+	//SamplePos position = i * m_nChannels + channel;
+	m_Data[channel][i] = value;
 }
 
 void AudioData::AddSample(SamplePos i, unsigned channel, float value)
@@ -36,8 +36,8 @@ void AudioData::AddSample(SamplePos i, unsigned channel, float value)
 	if (i >= m_nSamples or channel >= m_nChannels)
 		return;
 
-	SamplePos position = i * m_nChannels + channel;
-	m_Data[position] += value;
+	//SamplePos position = i * m_nChannels + channel;
+	m_Data[channel][i] += value;
 }
 
 void GenerateMIP(MIP_AudioData*& mip, AudioData* data, int spm)
@@ -86,7 +86,7 @@ void GenerateMIP(MIP_AudioData*& mip, AudioData* data, int spm)
 
 void GenerateMIP2Back(MIP_AudioData*& mip, AudioData* data, int spm)
 {
-	int nSamples = (int)data->m_Data.size() - 4800;
+	int nSamples = (int)data->m_Data[0].size() - 4800;
 	int samplePos = (int)mip->m_Peaks.size() * spm;
 	int samplesAccum = nSamples - samplePos;
 
@@ -100,17 +100,17 @@ void GenerateMIP2Back(MIP_AudioData*& mip, AudioData* data, int spm)
 			int sampleMIPPos = samplePos + i;
 
 			float test = data->GetSample(sampleMIPPos, 0);
-			if (test > highest) 
-				highest = data->GetSample(sampleMIPPos, 0); 
+			if (test > highest)
+				highest = data->GetSample(sampleMIPPos, 0);
 
-			if (data->GetSample(sampleMIPPos, 0) < lowest) 
-				lowest = data->GetSample(sampleMIPPos, 0); 
+			if (data->GetSample(sampleMIPPos, 0) < lowest)
+				lowest = data->GetSample(sampleMIPPos, 0);
 		}
 
 		mip->m_Peaks.push_back(MIP_Sample(highest, lowest));
 
 		samplePos = (int)mip->m_Peaks.size() * spm;
-		samplesAccum = (int)data->m_Data.size() - samplePos;
+		samplesAccum = (int)data->m_Data[0].size() - samplePos;
 
 		highest = 0.0;
 		lowest = 0.0;

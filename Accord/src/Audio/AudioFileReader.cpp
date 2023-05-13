@@ -11,7 +11,7 @@ inline signed int byte_swap(signed int v) {
 		);
 }
 
-bool ReadWAVFile(AudioData* &data, std::wstring path)
+bool ReadWAVFile(AudioData*& data, std::wstring path)
 {
 	HANDLE file;
 	DWORD bytesread;
@@ -50,6 +50,8 @@ bool ReadWAVFile(AudioData* &data, std::wstring path)
 	data->m_SampleRate = fmt.nSamplesPerSec;
 	data->m_BitDepth = fmt.wBitsPerSample;
 
+	data->m_Data.resize(data->m_nChannels);
+
 	SetFilePointer(file, 4, NULL, FILE_CURRENT);
 
 	if (!ReadFile(file, &nBytes, 4, &bytesread, NULL))
@@ -67,7 +69,7 @@ bool ReadWAVFile(AudioData* &data, std::wstring path)
 				float sampleF;
 				if (!ReadFile(file, &sampleF, 4, &bytesread, NULL))
 					return false;
-				data->m_Data.push_back(sampleF);
+				data->m_Data[channel].push_back(sampleF);
 			}
 			else if (data->m_BitDepth == 24)
 			{
@@ -82,7 +84,7 @@ bool ReadWAVFile(AudioData* &data, std::wstring path)
 				value |= (char)temp_buffer[2];
 				value = byte_swap(value);
 
-				data->m_Data.push_back((value + .5f) / 8388607.5f);
+				data->m_Data[channel].push_back((value + .5f) / 8388607.5f);
 			}
 			else if (data->m_BitDepth == 16)
 			{
@@ -90,14 +92,14 @@ bool ReadWAVFile(AudioData* &data, std::wstring path)
 				if (!ReadFile(file, &sample16, 2, &bytesread, NULL))
 					return false;
 
-				data->m_Data.push_back(float(sample16) / SHRT_MAX);
+				data->m_Data[channel].push_back(float(sample16) / SHRT_MAX);
 			}
 			else if (data->m_BitDepth == 8)
 			{
 				uint8_t sample8;
 				if (!ReadFile(file, &sample8, 1, &bytesread, NULL))
 					return false;
-				data->m_Data.push_back((float(sample8) - 127) / CHAR_MAX);
+				data->m_Data[channel].push_back((float(sample8) - 127) / CHAR_MAX);
 			}
 		}
 	}

@@ -209,7 +209,7 @@ void InputList::OnClick(int iTrack, Document& doc)
 	int y = rScreenClient.top + GetTrackYPos(iTrack, doc) + m_PosY + m_Height - doc.m_VertPos;
 
 	HMENU hPopupMenu = CreatePopupMenu();
-	UINT nDevices = waveInGetNumDevs();
+	//UINT nDevices = waveInGetNumDevs();
 
 	short cmd = CMD_DEVICELIST;
 
@@ -342,7 +342,7 @@ void TrackDisplay::OnClick(int iTrack, Document& doc)
 
 	HMENU hPopupMenu = CreatePopupMenu();
 	HMENU hPopupSubMenuAuto = CreatePopupMenu();
-	UINT nDevices = waveInGetNumDevs();
+	//UINT nDevices = waveInGetNumDevs();
 
 	Track& track = doc.m_Tracks[iTrack];
 

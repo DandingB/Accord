@@ -1,11 +1,4 @@
 #pragma once
-
-#include <shlwapi.h>
-#pragma comment(lib, "shlwapi.lib")
-
-#include "Docking/CSTB/Win32Util.h"
-#include "Docking/DockHost.h"
-
 #include "Panes/DerivedPane.h"
 #include "Panes/Pane_TrackEditor.h"
 #include "Panes/Pane_Waveform.h"

@@ -6,6 +6,8 @@ HWND g_hDockHost = NULL;
 ULONG_PTR gdiplusToken;
 Gdiplus::GdiplusStartupInput gdiplusStartupInput;
 
+Plugin_VST3 plugin;
+
 INT Application::Application(HINSTANCE hInstance)
 {
 	if (!Application::Initialize(hInstance))
@@ -38,6 +40,9 @@ BOOL Application::Initialize(HINSTANCE hInstance)
 {
 	//SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
+	if (OleInitialize(NULL) != S_OK)
+		OutputDebugString(L"OleInitialize failed!");
+
 	// Register main window class
 	if (!RegisterWindowClass(hInstance))
 		return FALSE;
@@ -54,11 +59,11 @@ BOOL Application::Initialize(HINSTANCE hInstance)
 		MAIN_WND_CLASS,		 // Class name.
 		TEXT("Accord"),		 // Window text.
 		WS_OVERLAPPEDWINDOW, // Window styles.
-		CW_USEDEFAULT, CW_USEDEFAULT, 800, 600, // Position and size.
+		CW_USEDEFAULT, CW_USEDEFAULT, 1200, 800, // Position and size.
 		NULL, NULL, hInstance, NULL);
 
-	UINT uDpi = GetDpiForWindow(g_hMainWnd);
-	int uDpi2 = (int)(23.f * ((float)GetDpiForSystem() / 96.f));
+	//UINT uDpi = GetDpiForWindow(g_hMainWnd);
+	//int uDpi2 = (int)(23.f * ((float)GetDpiForSystem() / 96.f));
 
 	if (g_hMainWnd == NULL)
 		return FALSE;
@@ -73,6 +78,10 @@ BOOL Application::Initialize(HINSTANCE hInstance)
 	SetFocus(g_hMainWnd);
 
 	PaneCollection::CreatePanes(g_hMainWnd, g_hDockHost, hInstance);
+
+	plugin.Initialize("C:\\Users\\Daniel\\Documents\\VST 3\\DReverb.vst3");
+	plugin.ShowEditor(g_hMainWnd);
+	plugin.StartProcessing(48000, 512);
 
 	return TRUE;
 }
@@ -153,5 +162,9 @@ void Application::Shutdown()
 	PaneCollection::ReleaseAll();
 	AudioClipManager::Release();
 
+	plugin.DestroyEditor();
+	plugin.Close();
+
 	Gdiplus::GdiplusShutdown(gdiplusToken);
+	OleUninitialize();
 }
