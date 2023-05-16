@@ -1,4 +1,5 @@
 #include "Pane.h"
+#include <dwmapi.h>
 
 BOOL PaneBase::m_bIsRegistered = PaneBase::RegisterWndClass();
 
@@ -87,6 +88,10 @@ LRESULT CALLBACK PaneBase::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 			SetWindowLongPtr(hWnd, 0, (LONG_PTR)pane);
 
 			pane->OnCreate(hWnd);
+
+			// Set title to dark mode
+			BOOL value = TRUE;
+			DwmSetWindowAttribute(hWnd, 20, &value, sizeof(value));
 
 			return 0;
 		}

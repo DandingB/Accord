@@ -7,30 +7,13 @@
 #include "public.sdk/source/vst/hosting/hostclasses.h"
 #include "public.sdk/source/vst/hosting/processdata.h"
 #include "public.sdk/source/vst/hosting/parameterchanges.h"
-#include "public.sdk/source/vst/utility/optional.h"
-
 #include "public.sdk/source/vst/hosting/eventlist.h"
-#include "pluginterfaces/vst/ivstmidicontrollers.h"
-#include "pluginterfaces/vst/ivstevents.h"
-
-#include "pluginterfaces/vst/ivstaudioprocessor.h"
-#include "pluginterfaces/vst/ivstprocesscontext.h"
-#include "pluginterfaces/base/funknown.h"
 
 #define PLUGWND_CLASS TEXT("PluginWndClass")
 
 
-struct PlugAudioBuffer
-{
-	float** m_Buffer;
-	int m_BlockSize;
-	int m_nChannels;
-
-	PlugAudioBuffer(int blocksize, int numChannels);
-	~PlugAudioBuffer();
-};
-
 class WindowController;
+class Plugin_VST3;
 
 class Window
 {
@@ -38,9 +21,10 @@ class Window
 
 	HWND m_hWnd;								// Window handle
 	WindowController* m_WndCtrlRef = nullptr;	// Reference to window controller class
+	Plugin_VST3* m_PluginRef = nullptr;
 
 public:
-	Window(int width, int height, WindowController* wndcontroller, bool resizeable, HWND parent);
+	Window(int width, int height, std::wstring title, WindowController* wndcontroller, Plugin_VST3* plugin, bool resizeable, HWND parent);
 	~Window();
 
 	HWND GetHWND() { return m_hWnd; }
@@ -111,6 +95,9 @@ public:
 public:
 	bool m_IsProcessing = false;
 	bool m_EditorVisible = false;
+
+	std::wstring name; 
+	std::wstring vendor; 
 
 public:
 	Plugin_VST3();

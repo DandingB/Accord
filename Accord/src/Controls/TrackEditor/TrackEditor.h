@@ -4,7 +4,6 @@
 
 #include <Windows.h>
 #include <windowsx.h>
-#include <CommCtrl.h>
 #include <gdiplus.h>
 #include <tchar.h>
 #include <map>
@@ -16,8 +15,8 @@
 
 #include "Audio/AudioClipManager.h"
 #include "Audio/AudioDeviceDocument.h"
-#include "Controls/TrackEditor/TrackEditorTime.h"
 #include "Controls/TrackEditor/Document.h"
+#include "Controls/TrackEditor/TrackEditorTime.h"
 #include "Controls/TrackingToolTip.h"
 
 #define TEditor  _T("TEditor")
@@ -105,11 +104,14 @@ public:
 	void SetUICursor(UICursor cursor);
 	void SetUICursorByPosition(short mX, short mY);
 	void Invalidate();
+	void InvalidateTrack(int track);
+
 
 	void AddClip(Clip clip, int onTrack);
 	void Play();
 	void Stop();
 	void StartRecording();
+	void ClearAllSelection();
 
 	inline Document& Doc();
 
@@ -131,13 +133,10 @@ protected:
 
 	bool IsClipSelected(int track, int clip);
 	void InvalidateSelectedTracks();
-	void InvalidateTrack(int track);
-	void ClearAllSelection();
 
 	void CalculateSnapPoints(RECT screenBounds);
 	void SnapClips();
 	void SnapResize();
-
 
 
 	HDC hdcmem;

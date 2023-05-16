@@ -1,12 +1,13 @@
 #include "Application.h"
 
+
 HWND g_hMainWnd = NULL;
 HWND g_hDockHost = NULL;
 
 ULONG_PTR gdiplusToken;
 Gdiplus::GdiplusStartupInput gdiplusStartupInput;
 
-Plugin_VST3 plugin;
+//Plugin_VST3 plugin;
 
 INT Application::Application(HINSTANCE hInstance)
 {
@@ -68,6 +69,9 @@ BOOL Application::Initialize(HINSTANCE hInstance)
 	if (g_hMainWnd == NULL)
 		return FALSE;
 
+	//BOOL value = TRUE;
+	//DwmSetWindowAttribute(g_hMainWnd, 20, &value, sizeof(value));
+
 	// Create docking control inside main window.
 	g_hDockHost = CreateWindowEx(0, WC_DOCKHOST, TEXT(""), WS_CHILD | WS_CLIPCHILDREN, 0, 0, 0, 0, g_hMainWnd, NULL, hInstance, NULL);
 	if (g_hDockHost == NULL)
@@ -78,10 +82,6 @@ BOOL Application::Initialize(HINSTANCE hInstance)
 	SetFocus(g_hMainWnd);
 
 	PaneCollection::CreatePanes(g_hMainWnd, g_hDockHost, hInstance);
-
-	plugin.Initialize("C:\\Users\\Daniel\\Documents\\VST 3\\DReverb.vst3");
-	plugin.ShowEditor(g_hMainWnd);
-	plugin.StartProcessing(48000, 512);
 
 	return TRUE;
 }
@@ -159,11 +159,17 @@ BOOL Application::RegisterWindowClass(HINSTANCE hInstance)
 
 void Application::Shutdown()
 {
+	for (Track& track : GetDoc().m_Tracks)
+	{
+		for (Effect* effect : track.m_Effects)
+		{
+			effect->Close();
+			delete effect;
+		}
+	}
+
 	PaneCollection::ReleaseAll();
 	AudioClipManager::Release();
-
-	plugin.DestroyEditor();
-	plugin.Close();
 
 	Gdiplus::GdiplusShutdown(gdiplusToken);
 	OleUninitialize();

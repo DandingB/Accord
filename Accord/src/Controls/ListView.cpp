@@ -283,6 +283,9 @@ LRESULT CALLBACK ListView::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 		InflateRect(&rect, 1, 1);
 		InvalidateRect(hWnd, &rect, TRUE);
 
+		if (listview->selectedItem > -1 and listview->selectedItem < listview->m_Items.size())
+			listview->m_ItemDragCallback();
+
 		return 0;
 	}
 	case WM_LBUTTONUP:

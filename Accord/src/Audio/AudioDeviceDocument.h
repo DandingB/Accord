@@ -1,17 +1,8 @@
 #pragma once
 #include "CoreAudio.h"
 #include "Controls/TrackEditor/Document.h"
+#include "AudioClipManager.h"
 #include "VST3/Plugin.h"
-
-extern Plugin_VST3 plugin;
-
-class AudioBuffer
-{
-	std::atomic<SamplePos> m_HeadSample;
-	std::atomic<SamplePos> m_TailSample;
-
-	std::vector<float> m_Samples;
-};
 
 class AudioDeviceDocument
 {
@@ -37,7 +28,11 @@ public:
 	int m_nBlockSamples;
 	int m_nBlockCurrent;
 
-	PlugAudioBuffer plugbuffer = { 512, 2 };
+	AudioBuffer m_TrackBuffer = { 512, 2 };
+	AudioBuffer m_FinalBuffer = { 512, 2 };
+
+
+	double m_WindowAlpha = 0.01; // In seconds
 
 	AudioDeviceDocument(unsigned samplerate, unsigned channels);
 	~AudioDeviceDocument();
@@ -50,6 +45,9 @@ public:
 
 	void OutputThread();
 	void InputThread();
+
+	inline void FillTrackBuffer(SamplePos& docPos, Track& track, AudioBuffer& buffer);
 	inline void GetSampleAtPos(SamplePos pos, int channel, float& result);
 };
+
 

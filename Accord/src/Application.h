@@ -3,12 +3,14 @@
 #pragma comment (lib, "Gdiplus.lib")
 #pragma comment (lib, "comdlg32.lib")
 #pragma comment(lib, "shlwapi.lib")
+#pragma comment (lib, "Dwmapi")
 
 #include "../resource.h"
 
 #include <Windows.h>
 #include <objidl.h>
 #include <gdiplus.h>
+#include <dwmapi.h>
 
 #include "Docking/CSTB/Win32Util.h"
 #include "Docking/DockHost.h"

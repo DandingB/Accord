@@ -33,4 +33,5 @@ namespace Commands
 	inline LRESULT ShowTrackEditor(HWND hWnd);
 	inline LRESULT ShowWaveformEditor(HWND hWnd);
 	inline LRESULT ShowAudioClips(HWND hWnd);
+	inline LRESULT ShowEffectStack(HWND hWnd);
 }

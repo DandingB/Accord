@@ -116,3 +116,30 @@ void GenerateMIP2Back(MIP_AudioData*& mip, AudioData* data, int spm)
 		lowest = 0.0;
 	}
 }
+
+AudioBuffer::AudioBuffer(int blocksize, int numChannels)
+{
+	m_Buffer = nullptr;
+	m_BlockSize = blocksize;
+	m_nChannels = numChannels;
+
+	if (m_nChannels > 0)
+	{
+		m_Buffer = new float* [m_nChannels];
+		for (int i = 0; i < m_nChannels; i++)
+		{
+			m_Buffer[i] = new float[m_BlockSize];
+			memset(m_Buffer[i], 0, m_BlockSize * sizeof(float));
+		}
+	}
+}
+
+AudioBuffer::~AudioBuffer()
+{
+	if (m_nChannels > 0)
+	{
+		for (int i = 0; i < m_nChannels; i++)
+			delete[] m_Buffer[i];
+		delete[] m_Buffer;
+	}
+}

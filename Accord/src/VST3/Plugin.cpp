@@ -1,5 +1,12 @@
 #include "Plugin.h"
 
+#include "pluginterfaces/vst/ivstevents.h"
+#include "pluginterfaces/vst/ivstmidicontrollers.h"
+#include "pluginterfaces/vst/ivstaudioprocessor.h"
+#include "pluginterfaces/vst/ivstprocesscontext.h"
+
+#include <dwmapi.h>
+
 BOOL Window::m_bIsRegistered = Window::RegisterWndClass();
 
 BOOL Window::RegisterWndClass()
@@ -25,9 +32,10 @@ BOOL Window::RegisterWndClass()
 	return 1;
 }
 
-Window::Window(int width, int height, WindowController* wndcontroller, bool resizeable, HWND parent)
+Window::Window(int width, int height, std::wstring title, WindowController* wndcontroller, Plugin_VST3* plugin, bool resizeable, HWND parent)
 {
 	m_WndCtrlRef = wndcontroller;
+	m_PluginRef = plugin;
 
 	DWORD exStyle = WS_EX_APPWINDOW;
 	DWORD dwStyle = WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN | WS_CLIPSIBLINGS;
@@ -37,7 +45,12 @@ Window::Window(int width, int height, WindowController* wndcontroller, bool resi
 	RECT rect{ 0, 0, width, height };
 	AdjustWindowRectEx(&rect, dwStyle, false, exStyle);
 
-	m_hWnd = CreateWindowEx(exStyle, PLUGWND_CLASS, L"Plugin Editor", dwStyle, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, parent, nullptr, GetModuleHandle(0), this);
+	m_hWnd = CreateWindowEx(exStyle, PLUGWND_CLASS, title.c_str(), dwStyle, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, parent, nullptr, GetModuleHandle(0), this);
+
+	// Set title to dark mode
+	BOOL value = TRUE;
+	DwmSetWindowAttribute(m_hWnd, 20, &value, sizeof(value));
+
 }
 
 Window::~Window()
@@ -93,7 +106,7 @@ LRESULT CALLBACK Window::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 	}
 	case WM_CLOSE:
 	{
-		wnd->m_WndCtrlRef->OnClose();
+		wnd->m_PluginRef->DestroyEditor();
 		break;
 	}
 	case WM_DPICHANGED:
@@ -249,6 +262,13 @@ bool Plugin_VST3::Initialize(std::string path)
 				if (*uid != classInfo.ID())
 					continue;
 			}
+
+			std::string str = classInfo.name();
+			name = std::wstring(str.begin(), str.end());
+
+			str = classInfo.vendor();
+			vendor = std::wstring(str.begin(), str.end());
+
 			m_PlugProvider = owned(new Steinberg::Vst::PlugProvider(factory, classInfo, true));
 			if (m_PlugProvider->initialize() == false)
 				m_PlugProvider = nullptr;
@@ -287,6 +307,7 @@ bool Plugin_VST3::Initialize(std::string path)
 		return false;
 	}
 
+
 	return true;
 }
 
@@ -312,6 +333,9 @@ void Plugin_VST3::Close()
 
 void Plugin_VST3::ShowEditor(HWND parent)
 {
+	if (m_EditorVisible)
+		return;
+
 	Steinberg::ViewRect plugViewSize{};
 	auto result = m_PlugView->getSize(&plugViewSize);
 	if (result != Steinberg::kResultTrue)
@@ -327,7 +351,7 @@ void Plugin_VST3::ShowEditor(HWND parent)
 		m_WindowController = new WindowController(m_PlugView);
 
 	if (!m_Window)
-		m_Window = new Window(width, height, m_WindowController, m_PlugView->canResize() == Steinberg::kResultTrue, parent);
+		m_Window = new Window(width, height, name, m_WindowController, this, m_PlugView->canResize() == Steinberg::kResultTrue, parent);
 
 	// Attach plugin view to the HWND
 	m_WindowController->OnShow(m_Window);
@@ -355,8 +379,34 @@ void Plugin_VST3::DestroyEditor()
 bool Plugin_VST3::StartProcessing(int samplerate, int blocksize)
 {
 	processContext = {};
-	//processContext.tempo = 120;
+	processContext.barPositionMusic = 0;
+	processContext.continousTimeSamples = 0;
+	processContext.cycleEndMusic = 0;
+	processContext.cycleStartMusic = 0;
+	processContext.frameRate = Steinberg::Vst::FrameRate(48000, Steinberg::Vst::FrameRate::kPullDownRate);
+	processContext.projectTimeMusic = 0;
+	processContext.projectTimeSamples = 0;
 	processContext.sampleRate = samplerate;
+	processContext.samplesToNextClock = 0;
+	processContext.smpteOffsetSubframes = 0;
+	processContext.systemTime = 0;
+	processContext.tempo = 120;
+	processContext.timeSigNumerator = 4;
+	processContext.timeSigDenominator = 4;
+
+	processContext.state = Steinberg::Vst::ProcessContext::kBarPositionValid | 
+		Steinberg::Vst::ProcessContext::kChordValid | 
+		Steinberg::Vst::ProcessContext::kClockValid | 
+		Steinberg::Vst::ProcessContext::kContTimeValid |
+		Steinberg::Vst::ProcessContext::kCycleActive |
+		Steinberg::Vst::ProcessContext::kCycleValid |
+		Steinberg::Vst::ProcessContext::kPlaying |
+		Steinberg::Vst::ProcessContext::kProjectTimeMusicValid |
+		Steinberg::Vst::ProcessContext::kSmpteValid |
+		Steinberg::Vst::ProcessContext::kSystemTimeValid |
+		Steinberg::Vst::ProcessContext::kTempoValid |
+		Steinberg::Vst::ProcessContext::kTimeSigValid;
+
 
 	processData.inputEvents = &eventList;
 	processData.inputParameterChanges = &inputParameterChanges;
@@ -370,7 +420,7 @@ bool Plugin_VST3::StartProcessing(int samplerate, int blocksize)
 		if (!processor)
 			return false;
 
-		Steinberg::Vst::ProcessSetup setup{ Steinberg::Vst::kRealtime, (Steinberg::int32)Steinberg::Vst::kSample32, blocksize, samplerate };
+		Steinberg::Vst::ProcessSetup setup{ Steinberg::Vst::kRealtime, Steinberg::Vst::kSample32, blocksize, samplerate };
 
 		if (processor->setupProcessing(setup) != Steinberg::kResultOk)
 			return false;
@@ -397,31 +447,4 @@ void Plugin_VST3::StopProcessing()
 	processData.unprepare();
 
 	m_IsProcessing = false;
-}
-
-PlugAudioBuffer::PlugAudioBuffer(int blocksize, int numChannels)
-{
-	m_Buffer = nullptr;
-	m_BlockSize = blocksize;
-	m_nChannels = numChannels;
-
-	if (m_nChannels > 0)
-	{
-		m_Buffer = new float* [m_nChannels];
-		for (int i = 0; i < m_nChannels; i++)
-		{
-			m_Buffer[i] = new float[m_BlockSize];
-			memset(m_Buffer[i], 0, m_BlockSize * sizeof(float));
-		}
-	}
-}
-
-PlugAudioBuffer::~PlugAudioBuffer()
-{
-	if (m_nChannels > 0)
-	{
-		for (int i = 0; i < m_nChannels; i++)
-			delete[] m_Buffer[i];
-		delete[] m_Buffer;
-	}
 }

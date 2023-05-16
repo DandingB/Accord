@@ -17,9 +17,36 @@ class AudioData;
 struct MIP_AudioData;
 struct MIP_Sample;
 
+// Helper functions
 void GenerateMIP(MIP_AudioData* &mip, AudioData* data, int spm);
 void GenerateMIP2Back(MIP_AudioData* &mip, AudioData* data, int spm);
 bool ReadWAVFile(AudioData* &data, std::wstring path);
+
+// Audio processing buffer
+struct AudioBuffer
+{
+	float** m_Buffer;
+	int m_BlockSize;
+	int m_nChannels;
+
+	AudioBuffer(int blocksize, int numChannels);
+	~AudioBuffer();
+};
+
+// The physical audio processing effect
+class Effect 
+{
+public:
+	bool m_Enabled = true;
+	std::wstring m_Name;
+
+public:
+	virtual void ShowEditor() = 0;
+	virtual void CloseEditor() = 0;
+	virtual void Process(AudioBuffer& audiobuffer, SamplePos time) = 0;
+	virtual void Close() = 0;
+};
+
 
 class AudioData
 {

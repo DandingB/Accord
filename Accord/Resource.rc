@@ -104,6 +104,7 @@ BEGIN
     POPUP "Window"
     BEGIN
         MENUITEM "Audio Clips",                 ID_WINDOW_AUDIOCLIPS
+        MENUITEM "Effect Stack",                ID_WINDOW_EFFECT
         MENUITEM "Track Editor",                ID_WINDOW_TRACKEDITOR
         MENUITEM "Waveform Editor",             ID_WINDOW_WAVEFORMEDITOR
     END

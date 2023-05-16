@@ -7,7 +7,6 @@
 #include <string>
 #include <vector>
 
-#include "Dialogs/TrackProperties.h"
 #include "Controls/TrackEditor/TrackEditor.h"
 #include "Controls/TrackEditor/TrackControls.h"
 
@@ -18,6 +17,8 @@
 #define CMD_TRACKUP 2
 #define CMD_TRACKDN 3
 #define CMD_TRACKPROPS 4
+
+void InvalidateEffectStackEditor();
 
 class TrackEditorTracks
 {

@@ -1,15 +1,9 @@
 #pragma once
-#include <ole2.h>
-#include <shlwapi.h>
-#include <strsafe.h>
-#include <shlobj.h>
-
 #include "Pane.h"
 
+#include "Controls/DragAndDrop.h"
 #include "Controls/ListView.h"
 #include "Controls/ScrollBar.h"
-
-#include "Audio/AudioClipManager.h"
 
 class DerivedPane : public PaneBase, public IDropTarget
 {
@@ -25,12 +19,14 @@ public:
 	void OnSize(RECT rc) override;
 
 	void UpdateClipList();
+	void AudioClipDrag();
 
 	std::function<void(std::wstring)> m_FileDropCallback;
 
 public:
 	LONG m_cRef;
 	IDropTargetHelper* _pdth;
+	IDataObject* _pdtobj;
 
 	// IDropTarget methods
 	HRESULT STDMETHODCALLTYPE DragEnter(IDataObject* pDataObj, DWORD grfKeyState, POINTL pt, DWORD* pdwEffect);

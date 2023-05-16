@@ -8,7 +8,9 @@
 #include <algorithm>
 #include <cmath>
 
-#include "Audio/AudioClipManager.h"
+#include "Audio/CoreAudio.h"
+
+class AudioClip;
 
 enum class UICursor { CURSOR_ARROW, CURSOR_RESIZE_FRONT, CURSOR_RESIZE_BACK, CURSOR_MOVE, CURSOR_KEYADD, CURSOR_KEYMOVE };
 enum class TimeDisplay { DECIMAL, BEATS_AND_BARS };
@@ -28,12 +30,14 @@ struct HitTestResult
 	HitTestBounds bound = HitTestBounds::OUT_OF_TRACK;
 };
 
+
+// Automation curve //
+
 struct AutomationKeyframe
 {
 	double m_Time = 0.0;
 	double m_Value = 0.0;
 };
-
 
 struct AutomationCurve
 {
@@ -52,12 +56,16 @@ struct AutomationCurve
 	void SortByTime(double selectionOffset);
 };
 
+// Effect //
+
+
+// Clip //
 struct Clip
 {
 	double m_StartPos = 0.0;
 	double m_Length = 0.0;
 	double m_AudioStartPos = 0.0;
-	std::string m_Text;
+	std::wstring m_Text;
 
 	bool m_RecordingClip = false;
 
@@ -79,8 +87,12 @@ struct Track
 
 	TrackDisplayType m_TrackDisplay = TrackDisplayType::CLIPS;
 
+	// Automation curves
 	std::vector<AutomationCurve> m_Automation;
 	int m_CurrentAutomation = 0;
+
+	// Effects
+	std::vector<Effect*> m_Effects;
 
 	// Input and output
 	int m_InputDeviceChannel = 0;

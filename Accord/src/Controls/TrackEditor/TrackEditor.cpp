@@ -24,8 +24,6 @@ TrackEditor::TrackEditor(HWND parent, std::wstring text, UINT x, UINT y, UINT wi
 	//m_hWnd = CreateWindowW(TEditor, text.c_str(), WS_VISIBLE | WS_CHILD | WS_TABSTOP, x, y, width, height, parent, NULL, NULL, this);
 	m_hWnd = CreateWindowEx(NULL, TEditor, text.c_str(), WS_VISIBLE | WS_CHILD | WS_TABSTOP, x, y, width, height, parent, NULL, NULL, this);
 
-	SetWindowLongPtr(m_hWnd, GWLP_USERDATA, (LONG_PTR)this);
-
 	hdcmem = CreateCompatibleDC(GetDC(m_hWnd)); 
 	hbmBackBuffer = CreateCompatibleBitmap(GetDC(m_hWnd), width, height);
 	hbmOldBitmap = NULL;
@@ -199,6 +197,25 @@ void TrackEditor::Invalidate()
 	InvalidateRect(m_TrackPanel, NULL, FALSE);
 }
 
+void TrackEditor::InvalidateTrack(int track)
+{
+	RECT rClient;
+	GetClientRect(m_hWnd, &rClient);
+
+	int height = GetTrackYPos(track, Doc());
+	RECT rect = { 0, height - Doc().m_VertPos, rClient.right, height + Doc().m_Tracks[track].m_TrackHeight - Doc().m_VertPos };
+	InvalidateRect(m_hWnd, &rect, FALSE);
+}
+
+void TrackEditor::ClearAllSelection()
+{
+	for (Track& track : Doc().m_Tracks)
+	{
+		track.m_SelClips.clear();
+		track.GetCurrentAutomation().ClearSelection();
+	}
+}
+
 
 void TrackEditor::AddClip(Clip clip, int onTrack)
 {
@@ -272,7 +289,7 @@ void TrackEditor::StartRecording()
 			recordingClip.m_StartPos = m_PlayThumbPos;
 			recordingClip.m_AudioStartPos = m_PlayThumbPos;
 			recordingClip.m_Length = 0.01;
-			recordingClip.m_Text = "Recording " + std::to_string(nClip);
+			recordingClip.m_Text = L"Recording " + std::to_wstring(nClip);
 			recordingClip.m_RecordingClip = true;
 
 			Doc().m_Tracks[iTrack].m_Clips.push_back(recordingClip);
@@ -516,7 +533,7 @@ void TrackEditor::PaintClips(HDC hDC, RECT* client, RECT* prcDirty, BOOL bErase)
 			if (intersect)
 			{
 				SelectObject(hDC, hFont);
-				DrawTextA(hDC, clip.m_Text.c_str(), -1, &text, DT_VCENTER | DT_SINGLELINE);
+				DrawTextW(hDC, clip.m_Text.c_str(), -1, &text, DT_VCENTER | DT_SINGLELINE);
 			}
 
 			// TODO: Optimize for performance 
@@ -1097,6 +1114,7 @@ bool TrackEditor::OnCommand(UINT cmd)
 
 }
 
+
 bool TrackEditor::IsClipSelected(int track, int clip)
 {
 	for (int selItem : Doc().m_Tracks[track].m_SelClips)
@@ -1122,25 +1140,6 @@ void TrackEditor::InvalidateSelectedTracks()
 
 		height += track.m_TrackHeight;
 	}
-}
-
-void TrackEditor::ClearAllSelection()
-{
-	for (Track& track : Doc().m_Tracks)
-	{
-		track.m_SelClips.clear();
-		track.GetCurrentAutomation().ClearSelection();
-	}
-}
-
-void TrackEditor::InvalidateTrack(int track)
-{
-	RECT rClient;
-	GetClientRect(m_hWnd, &rClient);
-
-	int height = GetTrackYPos(track, Doc());
-	RECT rect = { 0, height - Doc().m_VertPos, rClient.right, height + Doc().m_Tracks[track].m_TrackHeight - Doc().m_VertPos };
-	InvalidateRect(m_hWnd, &rect, FALSE);
 }
 
 
@@ -1395,6 +1394,11 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 
 		control->m_ToolTip.CreateToolTip(hWnd);
 
+		return 0;
+	}
+	case WM_DESTROY:
+	{
+		RevokeDragDrop(hWnd);
 		return 0;
 	}
 	case WM_COMMAND:

@@ -19,6 +19,9 @@ TrackEditorTimeline::TrackEditorTimeline(HWND parent, std::wstring text, UINT x,
 
 TrackEditorTimeline::~TrackEditorTimeline()
 {
+	DeleteObject(m_bThumb);
+	DeleteObject(m_bThumb_Dn);
+
 	SelectObject(hdcmem, hbmOldBitmap); DeleteObject(hbmOldBitmap);
 	SelectObject(hdcmem, hbmBackBuffer); DeleteObject(hbmBackBuffer);
 	DeleteDC(hdcmem);

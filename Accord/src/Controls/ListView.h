@@ -12,6 +12,7 @@
 #include <functional>
 
 #include "ScrollBar.h"
+#include "Controls/DragAndDrop.h"
 
 #define LIST_CLASS  _T("ListControl")
 
@@ -50,6 +51,8 @@ public:
 
 	std::vector<Column> m_Columns;
 	std::vector<Item> m_Items;
+
+	std::function<void()> m_ItemDragCallback;
 
 public:
 	ListView(HWND parent, std::wstring text, UINT x, UINT y, UINT width, UINT height, ScrollBar* scrollctrl);

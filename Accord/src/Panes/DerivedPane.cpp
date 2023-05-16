@@ -1,4 +1,5 @@
 #include "DerivedPane.h"
+#include "Audio/AudioClipManager.h"
 
 DerivedPane::DerivedPane(HWND parent, HINSTANCE hInstance, std::wstring text, UINT width, UINT height, int id)
     : m_Scrollbar(nullptr), m_ListView(nullptr), m_cRef(1)
@@ -33,6 +34,8 @@ void DerivedPane::OnCreate(HWND hWnd)
 	m_ListView->m_Columns.push_back({ L"Samplerate", 150 });
 	m_ListView->m_Columns.push_back({ L"Bit depth", 80 });
 
+    m_ListView->m_ItemDragCallback = std::bind(&DerivedPane::AudioClipDrag, this);
+
     RegisterDragDrop(m_ListView->m_hWnd, this);
 }
 
@@ -61,126 +64,32 @@ void DerivedPane::UpdateClipList()
 
 }
 
-
-
-
-// Dag drop helpers
-void InitializeDragImageFromWindow(HWND hwndDragBegin, HBITMAP hbmp, SHDRAGIMAGE* pdi)
+void DerivedPane::AudioClipDrag()
 {
-    ZeroMemory(pdi, sizeof(pdi));
+    // Create a drop drop helper
+    IDragSourceHelper2* pdsh;
+    if (CoCreateInstance(CLSID_DragDropHelper, NULL, CLSCTX_INPROC, IID_PPV_ARGS(&pdsh)) != S_OK)
+        OutputDebugString(L"CoCreateInstance could not create a IDropSourceHelper");
 
-    pdi->crColorKey = CLR_NONE;   // assume alpha image, no need for color key
-    pdi->hbmpDragImage = hbmp;
-    BITMAP bm;
-    if (GetObject(hbmp, sizeof(bm), &bm))
-    {
-        pdi->sizeDragImage.cx = bm.bmWidth;
-        pdi->sizeDragImage.cy = bm.bmHeight;
-    }
 
-    RECT rc;
-    POINT ptDrag;
-    if (GetWindowRect(hwndDragBegin, &rc) && GetCursorPos(&ptDrag))
-    {
-        pdi->ptOffset.x = ptDrag.x - rc.left;
-        pdi->ptOffset.y = ptDrag.y - rc.top;
-    }
+    // Create data object
+    IDataObject* pdtobj;
+    HRESULT hr = CDataObject_CreateInstance(IID_PPV_ARGS(&pdtobj), AudioClipManager::GetClips()[m_ListView->selectedItem]);
+
+    // Load drag bitmap
+    SHDRAGIMAGE di;
+    HBITMAP hbmp = (HBITMAP)LoadImage(NULL, L"resources/wave.bmp", IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);
+    InitializeDragImageFromWindow(m_ListView->m_hWnd, hbmp, &di);
+
+    pdsh->SetFlags(DSH_ALLOWDROPDESCRIPTIONTEXT);
+    pdsh->InitializeFromBitmap(&di, pdtobj);
+
+    DWORD dwEffectResult;
+    hr = SHDoDragDrop(m_ListView->m_hWnd, pdtobj, NULL, DROPEFFECT_MOVE, &dwEffectResult);
+
+    pdtobj->Release();
+    pdsh->Release();
 }
-
-__inline CLIPFORMAT GetClipboardFormat(CLIPFORMAT* pcf, PCWSTR pszForamt)
-{
-    if (*pcf == 0)
-    {
-        *pcf = (CLIPFORMAT)RegisterClipboardFormat(pszForamt);
-    }
-    return *pcf;
-}
-
-__inline HRESULT SetBlob(IDataObject* pdtobj, CLIPFORMAT cf, const void* pvBlob, UINT cbBlob)
-{
-    void* pv = GlobalAlloc(GPTR, cbBlob);
-    HRESULT hr = pv ? S_OK : E_OUTOFMEMORY;
-    if (SUCCEEDED(hr))
-    {
-        CopyMemory(pv, pvBlob, cbBlob);
-
-        FORMATETC fmte = { cf, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
-
-        // The STGMEDIUM structure is used to define how to handle a global memory transfer.
-        // This structure includes a flag, tymed, which indicates the medium
-        // to be used, and a union comprising pointers and a handle for getting whichever
-        // medium is specified in tymed.
-        STGMEDIUM medium = {};
-        medium.tymed = TYMED_HGLOBAL;
-        medium.hGlobal = pv;
-
-        hr = pdtobj->SetData(&fmte, &medium, TRUE);
-        if (FAILED(hr))
-        {
-            GlobalFree(pv);
-        }
-    }
-    return hr;
-}
-
-__inline void SetDropTip(IDataObject* pdtobj, DROPIMAGETYPE type, PCWSTR pszMsg, PCWSTR pszInsert)
-{
-    DROPDESCRIPTION dd = { type };
-    StringCchCopyW(dd.szMessage, ARRAYSIZE(dd.szMessage), pszMsg);
-    StringCchCopyW(dd.szInsert, ARRAYSIZE(dd.szInsert), pszInsert ? pszInsert : L"");
-
-    static CLIPFORMAT s_cfDropDescription = 0;
-    SetBlob(pdtobj, GetClipboardFormat(&s_cfDropDescription, CFSTR_DROPDESCRIPTION), &dd, sizeof(dd));
-}
-
-__inline void ClearDropTip(IDataObject* pdtobj)
-{
-    SetDropTip(pdtobj, DROPIMAGE_INVALID, L"", NULL);
-}
-
-HRESULT CreateItemFromObject(IUnknown* punk, REFIID riid, void** ppv)
-{
-    *ppv = NULL;
-
-    PIDLIST_ABSOLUTE pidl;
-    HRESULT hr = SHGetIDListFromObject(punk, &pidl);
-    if (SUCCEEDED(hr))
-    {
-        hr = SHCreateItemFromIDList(pidl, riid, ppv);
-        ILFree(pidl);
-    }
-    else
-    {
-        // perhaps the input is from IE and if so we can construct an item from the URL
-        IDataObject* pdo;
-        hr = punk->QueryInterface(IID_PPV_ARGS(&pdo));
-        if (SUCCEEDED(hr))
-        {
-            static CLIPFORMAT g_cfURL = 0;
-
-            FORMATETC fmte = { GetClipboardFormat(&g_cfURL, CFSTR_SHELLURL), NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
-            STGMEDIUM medium;
-            hr = pdo->GetData(&fmte, &medium);
-            if (SUCCEEDED(hr))
-            {
-                PCSTR pszURL = (PCSTR)GlobalLock(medium.hGlobal);
-                if (pszURL)
-                {
-                    WCHAR szURL[2048];
-                    SHAnsiToUnicode(pszURL, szURL, ARRAYSIZE(szURL));
-                    hr = SHCreateItemFromParsingName(szURL, NULL, riid, ppv);
-                    GlobalUnlock(medium.hGlobal);
-                }
-                ReleaseStgMedium(&medium);
-            }
-            pdo->Release();
-        }
-    }
-    return hr;
-}
-
-
-
 
 
 
@@ -191,7 +100,13 @@ HRESULT STDMETHODCALLTYPE DerivedPane::DragEnter(IDataObject* pDataObj, DWORD gr
     // and set *pdwEffect to the appropriate value
     //*pdwEffect = DROPEFFECT_COPY;
 
-
+    // Set the drop helper image
+    if (_pdth)
+    {
+        POINT ptT = { pt.x, pt.y };
+        _pdth->DragEnter(m_ListView->m_hWnd, pDataObj, &ptT, *pdwEffect);
+    }
+    SetInterface(&_pdtobj, pDataObj);
 
     bool bWrongFormat = true;
 
@@ -213,33 +128,31 @@ HRESULT STDMETHODCALLTYPE DerivedPane::DragEnter(IDataObject* pDataObj, DWORD gr
             if (path.substr(path.size() - 4) == L".wav")
                 bWrongFormat = false;
         }
-        ReleaseStgMedium(&stgmedium);
-    }
 
-    // leave *pdwEffect unchanged, we support all operations
-    if (_pdth)
-    {
-        POINT ptT = { pt.x, pt.y };
-        _pdth->DragEnter(m_ListView->m_hWnd, pDataObj, &ptT, *pdwEffect);
-    }
-    //SetInterface(&_pdtobj, pDataObj);
 
-    IShellItem* psi;
-    HRESULT hr = CreateItemFromObject(pDataObj, IID_PPV_ARGS(&psi));
-    if (SUCCEEDED(hr))
-    {
-        PWSTR pszName;
-        hr = psi->GetDisplayName(SIGDN_NORMALDISPLAY, &pszName);
+        IShellItem* psi;
+        HRESULT hr = CreateItemFromObject(pDataObj, IID_PPV_ARGS(&psi));
         if (SUCCEEDED(hr))
         {
-            SetDropTip(pDataObj, bWrongFormat ? DROPIMAGE_NONE : DROPIMAGE_COPY, bWrongFormat ? L"No" : L"Import %1", pszName);
-            CoTaskMemFree(pszName);
+            PWSTR pszName;
+            hr = psi->GetDisplayName(SIGDN_NORMALDISPLAY, &pszName);
+            if (SUCCEEDED(hr))
+            {
+                SetDropTip(pDataObj, bWrongFormat ? DROPIMAGE_NONE : DROPIMAGE_COPY, bWrongFormat ? L"No" : L"Import %1", pszName);
+                CoTaskMemFree(pszName);
+            }
+            psi->Release();
         }
-        psi->Release();
+        else
+        {
+            SetDropTip(pDataObj, bWrongFormat ? DROPIMAGE_NONE : DROPIMAGE_COPY, bWrongFormat ? L"No" : L"Import files", L"");
+        }
+
+        ReleaseStgMedium(&stgmedium);
     }
-    else
+    else // Wrong format or medium
     {
-        SetDropTip(pDataObj, bWrongFormat ? DROPIMAGE_NONE : DROPIMAGE_COPY, bWrongFormat ? L"No" : L"Import files", L"");
+        SetDropTip(pDataObj, DROPIMAGE_NONE, L"No", L"");
     }
     return S_OK;
 }
@@ -271,6 +184,8 @@ HRESULT STDMETHODCALLTYPE DerivedPane::DragLeave()
     {
         _pdth->DragLeave();
     }
+    ClearDropTip(_pdtobj);
+    SafeRelease(&_pdtobj);
 
     return S_OK;
 }
@@ -286,7 +201,7 @@ HRESULT STDMETHODCALLTYPE DerivedPane::Drop(IDataObject* pDataObj, DWORD grfKeyS
     FORMATETC fmtetc = { CF_HDROP, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
     STGMEDIUM stgmedium;
 
-    HRESULT res = pDataObj->GetData(&fmtetc, &stgmedium);
+    //HRESULT res = pDataObj->GetData(&fmtetc, &stgmedium);
 
     // Retrieve the list of file names being dragged
     if (pDataObj->GetData(&fmtetc, &stgmedium) == S_OK)
@@ -303,9 +218,6 @@ HRESULT STDMETHODCALLTYPE DerivedPane::Drop(IDataObject* pDataObj, DWORD grfKeyS
         }
         ReleaseStgMedium(&stgmedium);
     }
-
-    // Indicate the result of the drop operation
-    //*pdwEffect = DROPEFFECT_COPY;
 
     return S_OK;
 }

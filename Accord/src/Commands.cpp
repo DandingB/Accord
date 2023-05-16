@@ -20,6 +20,9 @@ LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 	case ID_EDIT_DELETE:
 		if (PaneCollection::m_Pane_TrackEditor->m_TrackEditor->m_hWnd == GetFocus())
 			return SendMessage(GetFocus(), WM_COMMAND, MAKEWPARAM(ID_EDIT_DELETE, 0), (LPARAM)hWnd); // Message is handled by the focused window
+		else if (PaneCollection::m_Pane_EffectStack->m_EffectStackEditor->m_hWnd == GetFocus())
+			return SendMessage(GetFocus(), WM_COMMAND, MAKEWPARAM(ID_EDIT_DELETE, 0), (LPARAM)hWnd); // Message is handled by the focused window
+
 	case ID_EDIT_SPLIT:
 		return Split();
 	case ID_EDIT_TRIMFRONT:
@@ -50,6 +53,8 @@ LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 		return ShowWaveformEditor(hWnd);
 	case ID_WINDOW_AUDIOCLIPS:
 		return ShowAudioClips(hWnd);
+	case ID_WINDOW_EFFECT:
+		return ShowEffectStack(hWnd);
 	case ID_FILE_EXIT:
 	{
 		PaneCollection::m_pWaveform->m_Editor->audiocontext->Stop();
@@ -137,7 +142,6 @@ inline LRESULT Commands::FileImport(HWND hWnd)
 	ofn.nMaxFile = sizeof(szFile);
 	ofn.lpstrFilter = L"All supported files\0*.wav\0Wave (.wav)\0*.wav\0";
 	ofn.nFilterIndex = 1;
-	//ofn.lpstrFileTitle = NULL;
 	ofn.nMaxFileTitle = 100;
 	ofn.lpstrInitialDir = NULL;
 	ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST;
@@ -146,6 +150,7 @@ inline LRESULT Commands::FileImport(HWND hWnd)
 		ImportAudioClip(std::wstring(szFile));
 	else
 		return 0;
+
 
 	return 0;
 }
@@ -525,5 +530,11 @@ inline LRESULT Commands::ShowWaveformEditor(HWND hWnd)
 inline LRESULT Commands::ShowAudioClips(HWND hWnd)
 {
 	ShowWindow(PaneCollection::m_Pane->m_hWnd, SW_SHOWNORMAL);
+	return 0;
+}
+
+LRESULT Commands::ShowEffectStack(HWND hWnd)
+{
+	ShowWindow(PaneCollection::m_Pane_EffectStack->m_hWnd, SW_SHOWNORMAL);
 	return 0;
 }

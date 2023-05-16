@@ -1,4 +1,5 @@
 #include "Controls/TrackEditor/TrackEditorTracks.h"
+#include "Dialogs/TrackProperties.h"
 
 BOOL TrackEditorTracks::m_bIsRegistered = TrackEditorTracks::RegisterWndClass();
 
@@ -155,6 +156,7 @@ void TrackEditorTracks::OnMouseDown(short mX, short mY, bool rClick)
 				OnTrackDown(mX, mY - height + vertPos, iTrack);
 
 			InvalidateRect(m_hWnd, NULL, FALSE);
+			InvalidateEffectStackEditor();
 
 			// Bring up a context menu, if it is a right click
 			if (rClick)
