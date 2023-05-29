@@ -60,18 +60,10 @@ void Pane_TrackEditor::OnClose()
 	m_TrackEditor->Stop();
 }
 
-
-
-
 // IDropTarget methods
 HRESULT STDMETHODCALLTYPE Pane_TrackEditor::DragEnter(IDataObject* pDataObj, DWORD grfKeyState, POINTL pt, DWORD* pdwEffect)
 {
     // Set the drop helper image
-    if (_pdth)
-    {
-        POINT ptT = { pt.x, pt.y };
-        _pdth->DragEnter(m_TrackEditor->m_hWnd, pDataObj, &ptT, *pdwEffect);
-    }
     SetInterface(&_pdtobj, pDataObj);
 
     FORMATETC fmtetc = { DROPTYPE_AUDIOCLIP, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
@@ -96,21 +88,24 @@ HRESULT STDMETHODCALLTYPE Pane_TrackEditor::DragEnter(IDataObject* pDataObj, DWO
 
         ReleaseStgMedium(&stgmedium);
 
+        if (_pdth)
+        {
+            POINT ptT = { pt.x, pt.y };
+            _pdth->DragEnter(m_TrackEditor->m_hWnd, pDataObj, &ptT, *pdwEffect);
+        }
+
     }
     else // Wrong format or medium
     {
-        SetDropTip(pDataObj, DROPIMAGE_NONE, L"No", L"");
+        //SetDropTip(pDataObj, DROPIMAGE_NONE, L"No", L"");
+        *pdwEffect = DROPEFFECT_NONE;
     }
+
     return S_OK;
 }
 
 HRESULT STDMETHODCALLTYPE Pane_TrackEditor::DragOver(DWORD grfKeyState, POINTL pt, DWORD* pdwEffect)
 {
-    if (_pdth)
-    {
-        POINT ptT = { pt.x, pt.y };
-        _pdth->DragOver(&ptT, *pdwEffect);
-    }
 
     FORMATETC fmtetc = { DROPTYPE_AUDIOCLIP, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
     if (_pdtobj->QueryGetData(&fmtetc) == S_OK)
@@ -146,8 +141,18 @@ HRESULT STDMETHODCALLTYPE Pane_TrackEditor::DragOver(DWORD grfKeyState, POINTL p
 
         m_TrackEditor->InvalidateTrack(m_DropClipOnTrack);
 
+        if (_pdth)
+        {
+            POINT ptT = { pt.x, pt.y };
+            _pdth->DragOver(&ptT, *pdwEffect);
+        }
+
     }
-    
+    else
+    {
+        *pdwEffect = DROPEFFECT_NONE;
+    }
+
     return S_OK;
 }
 
@@ -158,14 +163,14 @@ HRESULT STDMETHODCALLTYPE Pane_TrackEditor::DragLeave()
     {
         m_TrackEditor->Doc().m_Tracks[m_DropClipOnTrack].m_Clips.pop_back();
         m_TrackEditor->InvalidateTrack(m_DropClipOnTrack);
+
+        if (_pdth)
+        {
+            _pdth->DragLeave();
+        }
+        ClearDropTip(_pdtobj);
     }
 
-    if (_pdth)
-    {
-        _pdth->DragLeave();
-    }
-
-    ClearDropTip(_pdtobj);
     SafeRelease(&_pdtobj);
 
     return S_OK;

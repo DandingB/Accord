@@ -4,10 +4,9 @@
 // AudioDeviceDocument
 //////////////////////
 
-AudioDeviceDocument::AudioDeviceDocument(unsigned samplerate, unsigned channels)
+AudioDeviceDocument::AudioDeviceDocument(unsigned samplerate, unsigned channels, Document* doc)
 {
 	m_DocumentRef = nullptr;
-
 
 	m_nBlockCount = 4;
 	m_nBlockSamples = 512;
@@ -52,44 +51,47 @@ AudioDeviceDocument::AudioDeviceDocument(unsigned samplerate, unsigned channels)
 		header[n].dwFlags = 0L;
 		header[n].dwLoops = 0L;
 	}
+
+
+	m_DocumentRef = doc;
+	m_SamplePos = 0;
 }
 AudioDeviceDocument::~AudioDeviceDocument()
 {
-	Stop();
-	waveOutClose(hWaveOut);
-
-
 	delete[] buffer;
 	delete[] header;
 }
 
-void AudioDeviceDocument::Play(Document* data, SamplePos pos)
+void AudioDeviceDocument::StartProcessing()
 {
 	waveOutReset(hWaveOut);
 
 	m_nBlockCurrent = 0;
-
-	m_DocumentRef = data;
-	m_SamplePos = pos;
-
 	m_nBlockFree = m_nBlockCount;
 
-	m_bPlaying = true;
+	m_bProcessing = true;
 	m_tOutput = std::thread(&AudioDeviceDocument::OutputThread, this);
+}
 
-	std::unique_lock<std::mutex> lm(m_muxBlockNotZero);
-	m_cvBlockNotZero.notify_one();
+void AudioDeviceDocument::StopProcessing()
+{
+	m_bProcessing = false;
+	m_bPlaying = false;
+
+	m_tOutput.join();
+
+	Sleep(100);
+	waveOutClose(hWaveOut);
+}
+
+void AudioDeviceDocument::Play()
+{
+	m_bPlaying = true;
 }
 
 void AudioDeviceDocument::Stop()
 {
-	if (m_bPlaying)
-	{
-		m_bPlaying = false;
-		m_tOutput.join();
-
-		ZeroMemory(buffer, sizeof(uint32_t) * m_nBlockCount * m_nBlockSamples * m_Channels);
-	}
+	m_bPlaying = false;
 }
 
 void AudioDeviceDocument::waveOutProc(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2)
@@ -108,7 +110,7 @@ void AudioDeviceDocument::waveOutProcWrap(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwI
 
 void AudioDeviceDocument::OutputThread()
 {
-	while (m_bPlaying)
+	while (m_bProcessing)
 	{
 		// Wait for block to become available
 		if (m_nBlockFree == 0)
@@ -134,22 +136,71 @@ void AudioDeviceDocument::OutputThread()
 		if (m_SamplePos < nDocSamples - m_nBlockSamples)
 		{
 			int iTrack = 0;
+			std::lock_guard<std::mutex> lock(m_DocumentRef->m_WriteMutex);
 			for (Track& track : m_DocumentRef->m_Tracks)
 			{
 				memset(&m_TrackBuffer.m_Buffer[0][0], 0, sizeof(float) * m_TrackBuffer.m_BlockSize);
 				memset(&m_TrackBuffer.m_Buffer[1][0], 0, sizeof(float) * m_TrackBuffer.m_BlockSize);
 
 				// Fill track buffer with audio
-				FillTrackBuffer(m_SamplePos, track, m_TrackBuffer);
+				if (m_bPlaying)
+					FillTrackBuffer(m_SamplePos, track, m_TrackBuffer);
 
 				// Process effect stack
 				for (Effect* effect : track.m_Effects)
 				{ 
 					if (effect->m_Enabled)
-						effect->Process(m_TrackBuffer, m_SamplePos);
+					{
+						EffectData data;
+						data.m_Playing = m_bPlaying;
+						data.m_CurrentSample = m_SamplePos;
+
+						for (Clip& clip : track.m_Clips)
+						{
+							if (!clip.m_Notes)
+								continue;
+
+							for (Note& note : clip.m_Notes->m_Notes)
+							{
+								double bufferStart = (double)m_SamplePos / 48000.0;
+								double bufferEnd = (double)(m_SamplePos + m_nBlockSamples) / 48000.0;
+
+								if (note.m_StartPos >= bufferStart and note.m_StartPos < bufferEnd)
+								{
+									EffectEvent newEvent;
+									newEvent.m_Pitch = note.m_Pitch;
+									newEvent.m_Velocity = note.m_Velocity;
+									newEvent.m_Tuning = note.m_Tuning;
+									newEvent.m_EventType = EffectEventType::NoteOn;
+									data.m_Events.push_back(newEvent);
+								}
+								if (note.m_StartPos + note.m_Length >= bufferStart and note.m_StartPos + note.m_Length < bufferEnd)
+								{
+									EffectEvent newEvent;
+									newEvent.m_Pitch = note.m_Pitch;
+									newEvent.m_Velocity = note.m_Velocity;
+									newEvent.m_Tuning = note.m_Tuning;
+									newEvent.m_EventType = EffectEventType::NoteOff;
+									data.m_Events.push_back(newEvent);
+								}
+								if (note.m_StartPos <= bufferStart and note.m_StartPos + note.m_Length > bufferEnd)
+								{
+									EffectEvent newEvent;
+									newEvent.m_Pitch = note.m_Pitch;
+									newEvent.m_Velocity = note.m_Velocity;
+									newEvent.m_Tuning = note.m_Tuning;
+									newEvent.m_EventType = EffectEventType::NotePlaying;
+									data.m_Events.push_back(newEvent);
+								}
+							}
+
+						}
+
+						effect->Process(m_TrackBuffer, data);
+					}
 				}
 
-				// Sum the to processed track buffer final buffer
+				// Sum the processed track buffer to final buffer
 				const int aligendN = m_nBlockSamples - m_nBlockSamples % 4;
 				for (int i = 0; i < aligendN; i += 4)
 				{
@@ -171,7 +222,8 @@ void AudioDeviceDocument::OutputThread()
 		else
 			m_SamplePos = 0;
 		
-		m_SamplePos += m_nBlockSamples;
+		if (m_bPlaying)
+			m_SamplePos += m_nBlockSamples;
 
 
 		auto end = std::chrono::high_resolution_clock::now(); // Performance mesaure end <-----------------
@@ -184,15 +236,6 @@ void AudioDeviceDocument::OutputThread()
 		waveOutWrite(hWaveOut, &header[m_nBlockCurrent], sizeof(WAVEHDR));
 		m_nBlockCurrent++;
 		m_nBlockCurrent %= m_nBlockCount;
-
-	}
-}
-
-void AudioDeviceDocument::InputThread()
-{
-	while (m_bPlaying)
-	{
-
 	}
 }
 
@@ -234,19 +277,28 @@ inline void AudioDeviceDocument::FillTrackBuffer(SamplePos& docPos, Track& track
 
 				if (time > clip.m_StartPos and time < clip.m_StartPos + clip.m_Length and audioDataPos + 4 < clip.m_Audio->m_Data->m_nSamples)
 				{
+					double volume = track.m_Automation[0].ValueAtTime(time);
+					double panning = track.m_Automation[1].ValueAtTime(time);
+
+					double channelmapL = 0 * -4 + 2;
+					double channelmapR = 1 * -4 + 2;
+					double panvalueL = panning / channelmapL + 0.5;
+					double panvalueR = panning / channelmapR + 0.5;
+
 					double sampleMask = window(m_WindowAlpha, clip.m_StartPos, clip.m_StartPos + clip.m_Length, time);
-					float windowMask[4] = { sampleMask, sampleMask, sampleMask, sampleMask };
+					float windowMaskL[4] = { sampleMask * volume * panvalueL, sampleMask * volume * panvalueL, sampleMask * volume * panvalueL, sampleMask * volume * panvalueL };
+					float windowMaskR[4] = { sampleMask * volume * panvalueR, sampleMask * volume * panvalueR, sampleMask * volume * panvalueR, sampleMask * volume * panvalueR };
 
 					_mm_storeu_ps(&buffer.m_Buffer[0][i],
 						_mm_add_ps(
 							_mm_loadu_ps(&buffer.m_Buffer[0][i]),
-							_mm_mul_ps(_mm_loadu_ps(&clip.m_Audio->m_Data->m_Data[0][audioDataPos]), _mm_loadu_ps(windowMask)))
+							_mm_mul_ps(_mm_loadu_ps(&clip.m_Audio->m_Data->m_Data[0][audioDataPos]), _mm_loadu_ps(windowMaskL)))
 					);
 
 					_mm_storeu_ps(&buffer.m_Buffer[1][i],
 						_mm_add_ps(
 							_mm_loadu_ps(&buffer.m_Buffer[1][i]),
-							_mm_mul_ps(_mm_loadu_ps(&clip.m_Audio->m_Data->m_Data[0][audioDataPos]), _mm_loadu_ps(windowMask)))
+							_mm_mul_ps(_mm_loadu_ps(&clip.m_Audio->m_Data->m_Data[0][audioDataPos]), _mm_loadu_ps(windowMaskR)))
 					);
 
 										

@@ -104,6 +104,15 @@ LRESULT CALLBACK Window::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 		EndPaint(hWnd, &ps);
 		return 0;
 	}
+	case WM_SIZE:
+	{
+		UINT width = LOWORD(lp);
+		UINT height = HIWORD(lp);
+
+		wnd->m_WndCtrlRef->OnResize(width, height);
+
+		return 0;
+	}
 	case WM_CLOSE:
 	{
 		wnd->m_PluginRef->DestroyEditor();
@@ -154,6 +163,19 @@ void WindowController::OnShow(Window* window)
 	ShowWindow(m_WndRef->GetHWND(), SW_SHOW);
 }
 
+void WindowController::OnResize(int width, int height)
+{
+	if (m_PlugView)
+	{
+		Steinberg::ViewRect r{};
+		r.right = width;
+		r.bottom = height;
+		Steinberg::ViewRect r2{};
+		if (m_PlugView->getSize(&r2) == Steinberg::kResultTrue)
+			m_PlugView->onSize(&r);
+	}
+}
+
 void WindowController::ClosePlugView()
 {
 	if (m_PlugView)
@@ -165,11 +187,6 @@ void WindowController::ClosePlugView()
 		}
 		m_PlugView = nullptr;
 	}
-}
-
-void WindowController::OnClose()
-{
-	ClosePlugView();
 }
 
 void WindowController::OnContentScaleFactorChaned(float newScaleFactor)
@@ -238,7 +255,7 @@ bool Plugin_VST3::Initialize(std::string path)
 {
 	VST3::Optional<VST3::UID> uid;
 
-	//Steinberg::Vst::PluginContextFactory::instance().setPluginContext(&pluginContext);
+	//Steinberg::Vst::PluginContextFactory::instance().setPluginContext(&m_PluginContext);
 
 	std::string error;
 	m_Module = VST3::Hosting::Module::create(path, error);
@@ -269,6 +286,8 @@ bool Plugin_VST3::Initialize(std::string path)
 			str = classInfo.vendor();
 			vendor = std::wstring(str.begin(), str.end());
 
+			Steinberg::uint32 flags = classInfo.classFlags();
+
 			m_PlugProvider = owned(new Steinberg::Vst::PlugProvider(factory, classInfo, true));
 			if (m_PlugProvider->initialize() == false)
 				m_PlugProvider = nullptr;
@@ -298,6 +317,7 @@ bool Plugin_VST3::Initialize(std::string path)
 		OutputDebugStringA(error.c_str());
 	}
 	m_EditController->release(); // m_PlugProvider does an addRef
+	m_EditController->setComponentHandler(&componentHandler);
 
 	// Create plugin view
 	m_PlugView = owned(m_EditController->createView(Steinberg::Vst::ViewType::kEditor));
@@ -307,6 +327,7 @@ bool Plugin_VST3::Initialize(std::string path)
 		return false;
 	}
 
+	int test = m_EditController->getParameterCount();
 
 	return true;
 }
@@ -378,32 +399,57 @@ void Plugin_VST3::DestroyEditor()
 
 bool Plugin_VST3::StartProcessing(int samplerate, int blocksize)
 {
+	//Steinberg::Vst::IProcessContextRequirements* processContextRequirements = nullptr;
+	//Steinberg::tresult result = m_Component->queryInterface(Steinberg::Vst::IProcessContextRequirements::iid, (void**)&processContextRequirements);
+	//if (result == Steinberg::kResultOk)
+	//{
+	//	 Retrieve the process context requirements
+	//	Steinberg::uint32 requirements = processContextRequirements->getProcessContextRequirements();
+
+
+	//	 Release the interface
+	//	processContextRequirements->release();
+	//}
+
+
+
+
+	//processContext = {};
+	//processContext.barPositionMusic = 0;
+	//processContext.continousTimeSamples = 0;
+	//processContext.cycleEndMusic = 0;
+	//processContext.cycleStartMusic = 0;
+	//processContext.frameRate = Steinberg::Vst::FrameRate(48000, Steinberg::Vst::FrameRate::kDropRate);
+	//processContext.projectTimeMusic = 0;
+	//processContext.projectTimeSamples = 0;
+	//processContext.sampleRate = samplerate;
+	//processContext.samplesToNextClock = 512;
+	//processContext.smpteOffsetSubframes = 0;
+	//processContext.systemTime = 0;
+	//processContext.tempo = 120;
+	//processContext.timeSigNumerator = 4;
+	//processContext.timeSigDenominator = 4;
+
+	//processContext.state = Steinberg::Vst::ProcessContext::kBarPositionValid | 
+	//	Steinberg::Vst::ProcessContext::kChordValid | 
+	//	Steinberg::Vst::ProcessContext::kClockValid | 
+	//	Steinberg::Vst::ProcessContext::kContTimeValid |
+	//	Steinberg::Vst::ProcessContext::kCycleActive |
+	//	Steinberg::Vst::ProcessContext::kCycleValid |
+	//	Steinberg::Vst::ProcessContext::kProjectTimeMusicValid |
+	//	Steinberg::Vst::ProcessContext::kSmpteValid |
+	//	Steinberg::Vst::ProcessContext::kSystemTimeValid |
+	//	Steinberg::Vst::ProcessContext::kTempoValid |
+	//	Steinberg::Vst::ProcessContext::kTimeSigValid;
+
 	processContext = {};
-	processContext.barPositionMusic = 0;
-	processContext.continousTimeSamples = 0;
-	processContext.cycleEndMusic = 0;
-	processContext.cycleStartMusic = 0;
-	processContext.frameRate = Steinberg::Vst::FrameRate(48000, Steinberg::Vst::FrameRate::kPullDownRate);
-	processContext.projectTimeMusic = 0;
-	processContext.projectTimeSamples = 0;
+	//processContext.projectTimeSamples = 0;
 	processContext.sampleRate = samplerate;
-	processContext.samplesToNextClock = 0;
-	processContext.smpteOffsetSubframes = 0;
-	processContext.systemTime = 0;
 	processContext.tempo = 120;
 	processContext.timeSigNumerator = 4;
 	processContext.timeSigDenominator = 4;
 
-	processContext.state = Steinberg::Vst::ProcessContext::kBarPositionValid | 
-		Steinberg::Vst::ProcessContext::kChordValid | 
-		Steinberg::Vst::ProcessContext::kClockValid | 
-		Steinberg::Vst::ProcessContext::kContTimeValid |
-		Steinberg::Vst::ProcessContext::kCycleActive |
-		Steinberg::Vst::ProcessContext::kCycleValid |
-		Steinberg::Vst::ProcessContext::kPlaying |
-		Steinberg::Vst::ProcessContext::kProjectTimeMusicValid |
-		Steinberg::Vst::ProcessContext::kSmpteValid |
-		Steinberg::Vst::ProcessContext::kSystemTimeValid |
+	processContext.state =
 		Steinberg::Vst::ProcessContext::kTempoValid |
 		Steinberg::Vst::ProcessContext::kTimeSigValid;
 
@@ -411,7 +457,7 @@ bool Plugin_VST3::StartProcessing(int samplerate, int blocksize)
 	processData.inputEvents = &eventList;
 	processData.inputParameterChanges = &inputParameterChanges;
 	processData.processContext = &processContext;
-	
+
 	processData.prepare(*m_Component, 0, Steinberg::Vst::kSample32);
 	processData.numSamples = blocksize;
 
@@ -429,6 +475,8 @@ bool Plugin_VST3::StartProcessing(int samplerate, int blocksize)
 			return false;
 
 		processor->setProcessing(true); // != kResultOk
+
+
 	}
 
 	m_IsProcessing = true;

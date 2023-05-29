@@ -28,8 +28,10 @@ TrackEditor::TrackEditor(HWND parent, std::wstring text, UINT x, UINT y, UINT wi
 	hbmBackBuffer = CreateCompatibleBitmap(GetDC(m_hWnd), width, height);
 	hbmOldBitmap = NULL;
 
-	m_AudioContext = new AudioDeviceDocument(48000, 2);
+	m_AudioContext = new AudioDeviceDocument(48000, 2, &Doc());
 	m_RecDevice = new AudioRecDevice(Doc().m_InputDevice);
+
+	m_AudioContext->StartProcessing();
 
 	ReadWAVFile(m_MetronomeUp, L"resources//metronome_up.wav");
 	ReadWAVFile(m_MetronomeDown, L"resources//metronome_down.wav");
@@ -59,6 +61,17 @@ TrackEditor::TrackEditor(HWND parent, std::wstring text, UINT x, UINT y, UINT wi
 	track1.m_Automation.push_back(volCurve);
 	track1.m_Automation.push_back(panCurve);
 	track1.m_Color = {100,200,200};
+
+	NoteClip* noteClip = new NoteClip;
+	noteClip->m_Notes.push_back({0.0, 1.0, 0, 70, 0.f, 1.f});
+	noteClip->m_Notes.push_back({1.0, 1.0, 0, 72, 0.f, 1.f});
+	noteClip->m_Notes.push_back({2.0, 1.0, 0, 74, 0.f, 1.f});
+
+	Clip newClip;
+	newClip.m_Text = L"MIDI";
+	newClip.m_Length = 10;
+	newClip.m_Notes = noteClip;
+	track1.m_Clips.push_back(newClip);
 
 	Track track2;
 	track2.m_TrackHeight = 80;
@@ -99,11 +112,23 @@ TrackEditor::~TrackEditor()
 
 	DeleteDC(hDC);
 
+	m_AudioContext->StopProcessing();
 	delete m_AudioContext;
 	delete m_RecDevice;
 
 	delete m_MetronomeUp;
 	delete m_MetronomeDown;
+
+
+	for (Track& track : Doc().m_Tracks)
+	{
+		for (Effect* effect : track.m_Effects)
+		{
+			effect->Close();
+			delete effect;
+		}
+	}
+
 
 	UnregisterClass(TEditor, GetModuleHandle(NULL));
 }
@@ -229,7 +254,8 @@ void TrackEditor::Play()
 {
 	if (!m_Playing)
 	{
-		m_AudioContext->Play(&Doc(), (unsigned)(m_PlayThumbPos * 48000.0));
+		m_AudioContext->m_SamplePos = m_PlayThumbPos * 48000;
+		m_AudioContext->Play();
 		m_Playing = true;
 	}
 }
@@ -256,6 +282,10 @@ void TrackEditor::Stop()
 				clip->m_Audio->m_Data->m_Length = (double)clip->m_Audio->m_Data->m_nSamples / (double)clip->m_Audio->m_Data->m_SampleRate;
 
 				clip->m_Length = clip->m_Audio->m_Data->m_Length;
+
+				// Set vector capaticy() to size() to remove unused allocated memory
+				for (std::vector<float>& samples : clip->m_Audio->m_Data->m_Data)
+					samples.shrink_to_fit();
 
 				clip->m_RecordingClip = false;
 				// Generate MIP data
@@ -302,6 +332,7 @@ void TrackEditor::StartRecording()
 			clipRef->m_Audio->m_MIP->spm = 512;
 			clipRef->m_Audio->m_Data = new AudioData;
 			clipRef->m_Audio->m_Data->m_Data.resize(1);
+			//clipRef->m_Audio->m_Data->m_Data[0].reserve(48000); // Reserve capacity for one second in advance
 			clipRef->m_Audio->m_Data->m_BitDepth = 32;
 			clipRef->m_Audio->m_Data->m_nChannels = 1;
 			clipRef->m_Audio->m_Data->m_SampleRate = 48000;

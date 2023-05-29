@@ -159,15 +159,6 @@ BOOL Application::RegisterWindowClass(HINSTANCE hInstance)
 
 void Application::Shutdown()
 {
-	for (Track& track : GetDoc().m_Tracks)
-	{
-		for (Effect* effect : track.m_Effects)
-		{
-			effect->Close();
-			delete effect;
-		}
-	}
-
 	PaneCollection::ReleaseAll();
 	AudioClipManager::Release();
 

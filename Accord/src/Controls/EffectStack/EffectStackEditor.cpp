@@ -119,8 +119,16 @@ bool EffectStackEditor::OnCommand(UINT cmd)
 		int selTrack = GetDoc().m_SelTrack;
 		if (selTrack != -1 and m_SelEffect != -1)
 		{
-			GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects[m_SelEffect]->Close();
-			GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects.erase(GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects.begin() + m_SelEffect);
+			// ATT: Multithread sensitive
+			Effect* effect;
+			{
+				std::lock_guard<std::mutex> lock(GetDoc().m_WriteMutex);
+				effect = GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects[m_SelEffect];
+				GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects.erase(GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects.begin() + m_SelEffect);
+			}
+			effect->m_Enabled = false;
+			effect->Close();	
+			delete effect;
 		}
 
 		InvalidateRect(m_hWnd, NULL, FALSE);

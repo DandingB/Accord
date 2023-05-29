@@ -207,6 +207,7 @@ void AudioRecDevice::Start(AudioMap map)
 
 	//m_CurrentBlock = 0;
 
+	// Wait for new block to start
 	std::unique_lock<std::mutex> lm(m_muxBlockNotZero);
 	m_cvBlockNotZero.wait(lm);
 
@@ -240,10 +241,11 @@ void AudioRecDevice::MainThread()
 {
 	while (m_bActive)
 	{
-
+		// Wait for waveInProc
 		std::unique_lock<std::mutex> lm(m_muxBlockFinished);
 		m_cvBlockFinished.wait(lm);
 
+		// Notify new block to start
 		std::unique_lock<std::mutex> lm2(m_muxBlockNotZero);
 		m_cvBlockNotZero.notify_one();	
 
@@ -255,8 +257,7 @@ void AudioRecDevice::MainThread()
 		m_CurrentBlock++;
 		if (m_CurrentBlock >= NUM_BUF_IN) m_CurrentBlock = 0;
 
-		waveInAddBuffer(hWaveIn, &header[m_CurrentBlock], sizeof(WAVEHDR));
-		
+		waveInAddBuffer(hWaveIn, &header[m_CurrentBlock], sizeof(WAVEHDR));	
 	}
 }
 
@@ -274,6 +275,12 @@ void AudioRecDevice::ReadFromDataBlock(int block)
 		{
 			if (entry.m_DeviceChannel == channel)
 			{
+				if (entry.m_AudioRef->m_Data[0].capacity() == entry.m_AudioRef->m_Data[0].size())
+				{
+					OutputDebugString(L"Reallocation with next push_back()\n");
+				}
+				std::lock_guard<std::mutex> lock(entry.m_AudioRef->m_WriteMutex);
+
 				entry.m_AudioRef->m_Data[0].push_back(sample);
 				entry.m_AudioRef->m_nSamples = (int)entry.m_AudioRef->m_Data[0].size() / entry.m_AudioRef->m_nChannels;
 			}

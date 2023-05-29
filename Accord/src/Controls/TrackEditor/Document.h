@@ -30,9 +30,9 @@ struct HitTestResult
 	HitTestBounds bound = HitTestBounds::OUT_OF_TRACK;
 };
 
-
-// Automation curve //
-
+////////////////
+// Automation //
+////////////////
 struct AutomationKeyframe
 {
 	double m_Time = 0.0;
@@ -56,10 +56,29 @@ struct AutomationCurve
 	void SortByTime(double selectionOffset);
 };
 
-// Effect //
+//////////
+// MIDI //
+//////////
+struct Note
+{
+	double m_StartPos = 0.0; // Start position of note in seconds
+	double m_Length = 0.0;	 // Length of the note in seconds
+
+	int16_t m_Channel = 0;
+	int16_t m_Pitch = 0;
+	float m_Tuning = 0.f;
+	float m_Velocity = 1.f;
+
+};
+
+struct NoteClip
+{
+	std::vector<Note> m_Notes;
+
+	// TODO: Pitch bend curves
+};
 
 
-// Clip //
 struct Clip
 {
 	double m_StartPos = 0.0;
@@ -69,7 +88,9 @@ struct Clip
 
 	bool m_RecordingClip = false;
 
+	// Clip data
 	AudioClip* m_Audio = nullptr;
+	NoteClip* m_Notes = nullptr;
 };
 
 struct Track
@@ -123,6 +144,8 @@ struct Document
 
 	// Helper varables
 	std::atomic<bool> m_bIsOneTrackSolo = false;
+
+	std::mutex m_WriteMutex;
 };
 
 bool ClipBodyIntersection(short mX, int track, int clip, Document& document);

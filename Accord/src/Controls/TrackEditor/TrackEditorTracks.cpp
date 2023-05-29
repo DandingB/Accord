@@ -322,7 +322,7 @@ void TrackEditorTracks::OnCommand(short cmd)
 
 	if (cmd == CMD_DELETETRACK)
 	{
-		const int result = MessageBox(NULL, L"Are you sure?", L"Delete Track", MB_YESNO | MB_ICONQUESTION);
+		const int result = MessageBox(g_hMainWnd, L"Are you sure?", L"Delete Track", MB_YESNO | MB_ICONQUESTION);
 		switch (result)
 		{
 		case IDYES:

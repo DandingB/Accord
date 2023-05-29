@@ -20,6 +20,7 @@ public:
 	std::thread m_tOutput;
 	std::thread m_tInput;
 	std::atomic<bool> m_bPlaying;
+	std::atomic<bool> m_bProcessing;
 	std::atomic<unsigned int> m_nBlockFree;
 	std::condition_variable m_cvBlockNotZero;
 	std::mutex m_muxBlockNotZero;
@@ -34,17 +35,19 @@ public:
 
 	double m_WindowAlpha = 0.01; // In seconds
 
-	AudioDeviceDocument(unsigned samplerate, unsigned channels);
+	AudioDeviceDocument(unsigned samplerate, unsigned channels, Document* doc);
 	~AudioDeviceDocument();
 
 	void waveOutProc(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 	static void CALLBACK waveOutProcWrap(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 
-	void Play(Document* data, SamplePos pos);
+	void StartProcessing();
+	void StopProcessing();
+
+	void Play();
 	void Stop();
 
 	void OutputThread();
-	void InputThread();
 
 	inline void FillTrackBuffer(SamplePos& docPos, Track& track, AudioBuffer& buffer);
 	inline void GetSampleAtPos(SamplePos pos, int channel, float& result);

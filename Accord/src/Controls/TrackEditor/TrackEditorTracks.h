@@ -20,6 +20,9 @@
 
 void InvalidateEffectStackEditor();
 
+// Global main window handle
+extern HWND g_hMainWnd;
+
 class TrackEditorTracks
 {
 public:

@@ -86,7 +86,9 @@ void GenerateMIP(MIP_AudioData*& mip, AudioData* data, int spm)
 
 void GenerateMIP2Back(MIP_AudioData*& mip, AudioData* data, int spm)
 {
-	int nSamples = (int)data->m_Data[0].size() - 4800;
+	std::lock_guard<std::mutex> lock(data->m_WriteMutex);
+
+	int nSamples = (int)data->m_Data[0].size();
 	int samplePos = (int)mip->m_Peaks.size() * spm;
 	int samplesAccum = nSamples - samplePos;
 

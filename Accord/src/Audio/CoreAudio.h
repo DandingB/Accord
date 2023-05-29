@@ -13,6 +13,7 @@
 
 typedef long long SamplePos;
 
+struct Note;
 class AudioData;
 struct MIP_AudioData;
 struct MIP_Sample;
@@ -21,6 +22,8 @@ struct MIP_Sample;
 void GenerateMIP(MIP_AudioData* &mip, AudioData* data, int spm);
 void GenerateMIP2Back(MIP_AudioData* &mip, AudioData* data, int spm);
 bool ReadWAVFile(AudioData* &data, std::wstring path);
+
+enum class EffectEventType{ NoteOn , NoteOff, NotePlaying };
 
 // Audio processing buffer
 struct AudioBuffer
@@ -33,31 +36,53 @@ struct AudioBuffer
 	~AudioBuffer();
 };
 
+struct EffectEvent
+{
+	EffectEventType m_EventType;
+
+	int16_t m_Channel = 0;
+	int16_t m_Pitch = 0;
+	float m_Tuning = 0.f;
+	float m_Velocity = 1.f;
+};
+
+struct EffectData
+{
+	SamplePos m_CurrentSample = 0;
+	bool m_Playing = false;
+
+	std::vector<EffectEvent> m_Events;
+};
+
 // The physical audio processing effect
 class Effect 
 {
 public:
-	bool m_Enabled = true;
 	std::wstring m_Name;
+	bool m_Enabled = true;
 
 public:
 	virtual void ShowEditor() = 0;
 	virtual void CloseEditor() = 0;
-	virtual void Process(AudioBuffer& audiobuffer, SamplePos time) = 0;
+	virtual void Process(AudioBuffer& audiobuffer, EffectData& data) = 0;
 	virtual void Close() = 0;
-};
 
+};
 
 class AudioData
 {
 public:
-	unsigned m_nChannels;
-	unsigned m_SampleRate;
-	unsigned m_BitDepth;
-	unsigned m_nSamples;
-	double m_Length; // Length in seconds
+	unsigned m_nChannels; // number of channels
+	unsigned m_SampleRate; // samples per secord
+	unsigned m_BitDepth; // bitdepth (not used, always 32-bit float)
+	unsigned m_nSamples; // number of samples
+	double m_Length; // length in seconds
 
+	// n channels containing n samples
 	std::vector<std::vector<float>> m_Data;
+
+	// Mutex used for protecting m_Data in multithreaded write and reads
+	std::mutex m_WriteMutex;
 
 public:
 	AudioData();
@@ -66,6 +91,8 @@ public:
 	inline float GetSample(SamplePos i, unsigned channel);
 	inline void SetSample(SamplePos i, unsigned channel, float value);
 	void AddSample(SamplePos i, unsigned channel, float value);
+
+
 
 };
 

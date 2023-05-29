@@ -48,7 +48,7 @@ public:
 	WindowController(const Steinberg::IPtr<Steinberg::IPlugView>& plugView);
 
 	void OnShow(Window* window);
-	void OnClose();
+	void OnResize(int width, int height);
 	void OnContentScaleFactorChaned(float newScaleFactor);
 
 	Steinberg::tresult PLUGIN_API resizeView(Steinberg::IPlugView* view, Steinberg::ViewRect* newSize) override;
@@ -60,6 +60,43 @@ public:
 //protected:
 	void ClosePlugView();
 };
+
+
+class ComponentHandler : public Steinberg::Vst::IComponentHandler
+{
+public:
+	Steinberg::tresult PLUGIN_API beginEdit(Steinberg::Vst::ParamID id) override
+	{
+		SMTG_DBPRT1("beginEdit called (%d)\n", id);
+		return Steinberg::kNotImplemented;
+	}
+	Steinberg::tresult PLUGIN_API performEdit(Steinberg::Vst::ParamID id, Steinberg::Vst::ParamValue valueNormalized) override
+	{
+		SMTG_DBPRT2("performEdit called (%d, %f)\n", id, valueNormalized);
+		return Steinberg::kNotImplemented;
+	}
+	Steinberg::tresult PLUGIN_API endEdit(Steinberg::Vst::ParamID id) override
+	{
+		SMTG_DBPRT1("endEdit called (%d)\n", id);
+		return Steinberg::kNotImplemented;
+	}
+	Steinberg::tresult PLUGIN_API restartComponent(Steinberg::int32 flags) override
+	{
+		SMTG_DBPRT1("restartComponent called (%d)\n", flags);
+		return Steinberg::kNotImplemented;
+	}
+
+private:
+	Steinberg::tresult PLUGIN_API queryInterface(const Steinberg::TUID /*_iid*/, void** /*obj*/) override
+	{
+		return Steinberg::kNoInterface;
+	}
+	// we do not care here of the ref-counting. A plug-in call of release should not destroy this
+	// class!
+	Steinberg::uint32 PLUGIN_API addRef() override { return 1000; }
+	Steinberg::uint32 PLUGIN_API release() override { return 1000; }
+};
+
 
 
 class Plugin_VST3
@@ -91,6 +128,7 @@ public:
 	Steinberg::Vst::ProcessContext processContext;
 	Steinberg::Vst::ParameterChanges inputParameterChanges;
 	Steinberg::Vst::EventList eventList;
+	ComponentHandler componentHandler;
 
 public:
 	bool m_IsProcessing = false;

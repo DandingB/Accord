@@ -135,6 +135,7 @@ HRESULT STDMETHODCALLTYPE Pane_EffectStack::DragLeave()
 
 HRESULT STDMETHODCALLTYPE Pane_EffectStack::Drop(IDataObject* pDataObj, DWORD grfKeyState, POINTL pt, DWORD* pdwEffect)
 {
+
     if (_pdth)
     {
         POINT ptT = { pt.x, pt.y };
@@ -159,7 +160,8 @@ HRESULT STDMETHODCALLTYPE Pane_EffectStack::Drop(IDataObject* pDataObj, DWORD gr
             int selTrack = GetDoc().m_SelTrack;
             if (selTrack >= 0 and selTrack < GetDoc().m_Tracks.size())
             {
-                //if (path.substr(path.size() - 5) == L".vst3")
+                // ATT: Multithread sensitive
+                if (path.substr(path.size() - 5) == L".vst3")
                     GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects.push_back(new PluginEffect(g_hMainWnd, std::string(path.begin(), path.end())));
             }
         }
