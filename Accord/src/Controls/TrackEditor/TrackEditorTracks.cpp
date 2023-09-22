@@ -351,6 +351,7 @@ void TrackEditorTracks::OnCommand(short cmd)
 	if (cmd == CMD_TRACKDISPLAY_CLIPS)
 	{
 		Doc().m_Tracks[Doc().m_SelTrack].m_TrackDisplay = TrackDisplayType::CLIPS;
+		Doc().m_Tracks[Doc().m_SelTrack].m_CurrentAutomation = -1;
 		m_TrackEditorRef->Invalidate();
 		return;
 	}

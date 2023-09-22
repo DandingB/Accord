@@ -58,12 +58,14 @@ struct EffectData
 class Effect 
 {
 public:
+	std::wstring m_Type;
 	std::wstring m_Name;
 	bool m_Enabled = true;
 
 public:
 	virtual void ShowEditor() = 0;
 	virtual void CloseEditor() = 0;
+	virtual bool IsEditorOpen() = 0;
 	virtual void Process(AudioBuffer& audiobuffer, EffectData& data) = 0;
 	virtual void Close() = 0;
 

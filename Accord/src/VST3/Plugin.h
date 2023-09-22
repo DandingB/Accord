@@ -8,6 +8,8 @@
 #include "public.sdk/source/vst/hosting/processdata.h"
 #include "public.sdk/source/vst/hosting/parameterchanges.h"
 #include "public.sdk/source/vst/hosting/eventlist.h"
+#include "pluginterfaces/base/ibstream.h"
+#include "base/source/fstreamer.h"
 
 #define PLUGWND_CLASS TEXT("PluginWndClass")
 
@@ -98,11 +100,109 @@ private:
 };
 
 
+struct StateStreamer : public Steinberg::IBStream
+{
+public:
+	std::vector<byte> m_Bytes;
+	size_t m_Cursor = 0;
+
+	// Initialize with state data
+	StateStreamer(int cursor, FILE* state)
+	{
+		m_Cursor = cursor;
+		size_t length;
+		fread(&length, sizeof(size_t), 1, state);
+		
+		m_Bytes.resize(length);
+		fread(m_Bytes.data(), 1, length, state);
+	}
+
+	StateStreamer(int cursor)
+	{
+		m_Cursor = cursor;
+	}
+
+	void WriteState(FILE* file)
+	{
+		size_t length = m_Bytes.size();
+		fwrite(&length, sizeof(size_t), 1, file);
+		fwrite(m_Bytes.data(), 1, length, file);
+	}
+
+	Steinberg::tresult PLUGIN_API read(void* buffer, Steinberg::int32 numBytes, Steinberg::int32* numBytesRead = nullptr) override
+	{
+		if (m_Cursor + numBytes > m_Bytes.size())
+		{
+			size_t newNumBytes = m_Bytes.size() - m_Cursor;
+
+			if (newNumBytes > 0)
+			{
+				memcpy(buffer, &m_Bytes[m_Cursor], newNumBytes);
+				m_Cursor += newNumBytes;
+			}
+
+			if (numBytesRead)
+				*numBytesRead = newNumBytes;
+		}
+		else
+		{
+			if (numBytes > 0)
+			{
+				memcpy(buffer, &m_Bytes[m_Cursor], numBytes);
+				m_Cursor += numBytes;
+			}
+
+			if (numBytesRead)
+				*numBytesRead = numBytes;
+		}
+
+		std::wstring test = L"read called! Bytes: " + std::to_wstring(numBytes) + L", Offeset now: " + std::to_wstring(m_Cursor) + L"\n";
+		OutputDebugString(test.c_str());
+		return Steinberg::kResultOk;
+	}
+
+	Steinberg::tresult PLUGIN_API write(void* buffer, Steinberg::int32 numBytes, Steinberg::int32* numBytesWritten = nullptr) override
+	{
+		m_Bytes.resize(m_Bytes.size() + numBytes);
+		memcpy(&m_Bytes[m_Cursor], buffer, numBytes);
+		m_Cursor += numBytes;
+
+		if (numBytesWritten)
+			*numBytesWritten = numBytes;
+
+		std::wstring test = L"write called! Bytes: " + std::to_wstring(numBytes) + L", Offeset now: " + std::to_wstring(m_Cursor) + L"\n";
+		OutputDebugString(test.c_str());
+		return Steinberg::kResultOk;
+	}
+
+	Steinberg::tresult PLUGIN_API seek(Steinberg::int64 pos, Steinberg::int32 mode, Steinberg::int64* result = nullptr) override
+	{
+		//fseek(m_File, -1, SEEK_CUR);
+		OutputDebugString(L"Seek called!\n");
+
+		if (result)
+			*result = 0;
+		return Steinberg::kResultOk;
+	}
+
+	Steinberg::tresult PLUGIN_API tell(Steinberg::int64* pos) override
+	{
+		OutputDebugString(L"Tell called!\n");
+		return Steinberg::kResultOk;
+	}
+
+	Steinberg::tresult PLUGIN_API queryInterface(const Steinberg::TUID _iid, void** obj) override { return Steinberg::kResultFalse;  };
+
+	Steinberg::uint32 PLUGIN_API addRef() override { return 1; }
+	Steinberg::uint32 PLUGIN_API release() override { return 1; }
+
+};
+
 
 class Plugin_VST3
 {
 public:
-	// Plugin context (Not needed?)
+	// Plugin context
 	Steinberg::Vst::HostApplication m_PluginContext;
 
 	// Plugin module
@@ -135,7 +235,7 @@ public:
 	bool m_EditorVisible = false;
 
 	std::wstring name; 
-	std::wstring vendor; 
+	std::wstring vendor;
 
 public:
 	Plugin_VST3();

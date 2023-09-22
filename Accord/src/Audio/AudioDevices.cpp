@@ -151,7 +151,6 @@ void AudioDeviceContext::MainThread()
 
 AudioRecDevice::AudioRecDevice(int device)
 {
-
 	WAVEFORMATEX pFormat;
 	pFormat.wFormatTag = 3; // simple, uncompressed format
 	pFormat.nChannels = nChannels; // 1=mono, 2=stereo
@@ -212,7 +211,6 @@ void AudioRecDevice::Start(AudioMap map)
 	m_cvBlockNotZero.wait(lm);
 
 	m_bRecording = true;
-
 }
 
 void AudioRecDevice::Stop()

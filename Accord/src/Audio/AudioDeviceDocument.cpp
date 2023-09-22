@@ -165,7 +165,7 @@ void AudioDeviceDocument::OutputThread()
 								double bufferStart = (double)m_SamplePos / 48000.0;
 								double bufferEnd = (double)(m_SamplePos + m_nBlockSamples) / 48000.0;
 
-								if (note.m_StartPos >= bufferStart and note.m_StartPos < bufferEnd)
+								if (clip.m_StartPos + note.m_StartPos >= bufferStart and clip.m_StartPos + note.m_StartPos < bufferEnd)
 								{
 									EffectEvent newEvent;
 									newEvent.m_Pitch = note.m_Pitch;
@@ -174,7 +174,7 @@ void AudioDeviceDocument::OutputThread()
 									newEvent.m_EventType = EffectEventType::NoteOn;
 									data.m_Events.push_back(newEvent);
 								}
-								if (note.m_StartPos + note.m_Length >= bufferStart and note.m_StartPos + note.m_Length < bufferEnd)
+								if (clip.m_StartPos + note.m_StartPos + note.m_Length >= bufferStart and clip.m_StartPos + note.m_StartPos + note.m_Length < bufferEnd)
 								{
 									EffectEvent newEvent;
 									newEvent.m_Pitch = note.m_Pitch;
@@ -183,7 +183,7 @@ void AudioDeviceDocument::OutputThread()
 									newEvent.m_EventType = EffectEventType::NoteOff;
 									data.m_Events.push_back(newEvent);
 								}
-								if (note.m_StartPos <= bufferStart and note.m_StartPos + note.m_Length > bufferEnd)
+								if (clip.m_StartPos + note.m_StartPos <= bufferStart and clip.m_StartPos + note.m_StartPos + note.m_Length > bufferEnd)
 								{
 									EffectEvent newEvent;
 									newEvent.m_Pitch = note.m_Pitch;
@@ -193,7 +193,6 @@ void AudioDeviceDocument::OutputThread()
 									data.m_Events.push_back(newEvent);
 								}
 							}
-
 						}
 
 						effect->Process(m_TrackBuffer, data);

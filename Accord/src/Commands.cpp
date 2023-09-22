@@ -4,6 +4,7 @@
 #include "Audio/AudioClipManager.h"
 #include "Dialogs/Preferences.h"
 #include "PaneCollection.h"
+#include "FileSystem/FileWriter.h"
 
 LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 {
@@ -11,8 +12,19 @@ LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 	{
 	case ID_FILE_OPEN:
 		return FileOpen(hWnd);
+	case ID_FILE_OPENPROJECT:
+	{
+		ReadProjectFile(L"C://Users//Daniel//Desktop//test.acc", GetDoc());
+		InvalidateTrackEditor();
+		return true;
+	}
 	case ID_FILE_IMPORT:
 		return FileImport(hWnd);
+	case ID_FILE_SAVE:
+	{
+		WriteProjectFile(L"C://Users//Daniel//Desktop//test.acc", GetDoc());
+		return true;
+	}
 	case ID_FILE_SAVEAS:
 		return FileSaveAs(hWnd);
 	case ID_FILE_DELETEUNUSED:

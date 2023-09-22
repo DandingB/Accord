@@ -179,6 +179,7 @@
     <ClCompile Include="src\Controls\TrackingToolTip.cpp" />
     <ClCompile Include="src\Dialogs\Preferences.cpp" />
     <ClCompile Include="src\Dialogs\TrackProperties.cpp" />
+    <ClCompile Include="src\FileSystem\FileWriter.cpp" />
     <ClCompile Include="src\PaneCollection.cpp" />
     <ClCompile Include="src\Panes\Pane.cpp" />
     <ClCompile Include="src\Controls\ScrollBar.cpp" />
@@ -223,6 +224,7 @@
     <ClInclude Include="src\Controls\TrackingToolTip.h" />
     <ClInclude Include="src\Dialogs\Preferences.h" />
     <ClInclude Include="src\Dialogs\TrackProperties.h" />
+    <ClInclude Include="src\FileSystem\FileWriter.h" />
     <ClInclude Include="src\PaneCollection.h" />
     <ClInclude Include="src\Panes\Pane.h" />
     <ClInclude Include="src\Controls\ScrollBar.h" />

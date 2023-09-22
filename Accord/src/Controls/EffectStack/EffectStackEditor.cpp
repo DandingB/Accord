@@ -82,6 +82,11 @@ void EffectStackEditor::PaintEffects(HDC hDC, RECT dirty)
 			horzPos += 100 + spacing;
 		}
 	}
+	else
+	{
+		RECT rText = { rClient.left, rClient.top, rClient.right, rClient.bottom };
+		DrawTextW(hDC, L"Select a track.", -1, &rText, DT_VCENTER | DT_CENTER | DT_SINGLELINE);
+	}
 
 	SelectObject(hDC, hFont); DeleteObject(hFont);
 	SelectObject(hDC, hEffectSel); DeleteObject(hEffectSel);
@@ -122,12 +127,13 @@ bool EffectStackEditor::OnCommand(UINT cmd)
 			// ATT: Multithread sensitive
 			Effect* effect;
 			{
+				// Lock audio processing thread
 				std::lock_guard<std::mutex> lock(GetDoc().m_WriteMutex);
 				effect = GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects[m_SelEffect];
 				GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects.erase(GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects.begin() + m_SelEffect);
 			}
 			effect->m_Enabled = false;
-			effect->Close();	
+			effect->Close();
 			delete effect;
 		}
 
@@ -138,6 +144,23 @@ bool EffectStackEditor::OnCommand(UINT cmd)
 		return false;
 	}
 
+}
+
+bool EffectStackEditor::AddEffect(std::wstring path)
+{
+	std::lock_guard<std::mutex> lock(GetDoc().m_WriteMutex);
+
+	int selTrack = GetDoc().m_SelTrack;
+	if (selTrack >= 0 and selTrack < GetDoc().m_Tracks.size())
+	{
+		// ATT: Multithread sensitive
+		if (path.substr(path.size() - 5) == L".vst3")
+		{
+			GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects.push_back(new PluginEffect(g_hMainWnd, path, true));
+		}
+	}
+
+	return true;
 }
 
 

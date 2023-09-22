@@ -108,6 +108,7 @@ LRESULT CALLBACK Dialog_Preferences::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPA
 		{
 			int nDevices = waveInGetNumDevs();
 
+			// Convert text to integer
 			std::wstring deviceStr(GetWindowTextW(dialog->m_hDeviceOption));
 			int deviceSelection = std::stoi(deviceStr);
 

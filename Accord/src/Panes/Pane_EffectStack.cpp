@@ -156,14 +156,7 @@ HRESULT STDMETHODCALLTYPE Pane_EffectStack::Drop(IDataObject* pDataObj, DWORD gr
             DragQueryFile(hDrop, i, szFileName, MAX_PATH);
 
             std::wstring path(&szFileName[0]);
-
-            int selTrack = GetDoc().m_SelTrack;
-            if (selTrack >= 0 and selTrack < GetDoc().m_Tracks.size())
-            {
-                // ATT: Multithread sensitive
-                if (path.substr(path.size() - 5) == L".vst3")
-                    GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Effects.push_back(new PluginEffect(g_hMainWnd, std::string(path.begin(), path.end())));
-            }
+            m_EffectStackEditor->AddEffect(path);
         }
         ReleaseStgMedium(&stgmedium);
     }

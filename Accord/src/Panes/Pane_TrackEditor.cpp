@@ -23,10 +23,17 @@ Pane_TrackEditor::~Pane_TrackEditor()
         _pdth = NULL;
     }
 
-	delete m_TrackEditor;
-	delete m_Timeline;
-	delete m_TrackPanel;
-	delete m_Timer;
+    if (m_TrackEditor)
+        delete m_TrackEditor;
+
+    if (m_Timeline)
+        delete m_Timeline;
+
+    if (m_TrackPanel)
+        delete m_TrackPanel;
+
+    if (m_Timer)
+        delete m_Timer;
 }
 
 void Pane_TrackEditor::OnCreate(HWND hWnd)

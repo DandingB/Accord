@@ -110,7 +110,7 @@ struct Track
 
 	// Automation curves
 	std::vector<AutomationCurve> m_Automation;
-	int m_CurrentAutomation = 0;
+	int m_CurrentAutomation = -1;
 
 	// Effects
 	std::vector<Effect*> m_Effects;

@@ -55,7 +55,9 @@ BEGIN
     POPUP "File"
     BEGIN
         MENUITEM "Open \t Ctrl+O",              ID_FILE_OPEN
+        MENUITEM "Open Project",                ID_FILE_OPENPROJECT
         MENUITEM "Import \t Ctrl+I",            ID_FILE_IMPORT
+        MENUITEM "Save",                        ID_FILE_SAVE
         MENUITEM "Save As...",                  ID_FILE_SAVEAS
         MENUITEM SEPARATOR
         MENUITEM "Delete Unused Audio Clips",   ID_FILE_DELETEUNUSED

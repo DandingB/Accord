@@ -237,7 +237,8 @@ void TrackEditor::ClearAllSelection()
 	for (Track& track : Doc().m_Tracks)
 	{
 		track.m_SelClips.clear();
-		track.GetCurrentAutomation().ClearSelection();
+		for (AutomationCurve& curve : track.m_Automation)
+			curve.ClearSelection();
 	}
 }
 
@@ -572,6 +573,7 @@ void TrackEditor::PaintClips(HDC hDC, RECT* client, RECT* prcDirty, BOOL bErase)
 
 			intersect = IntersectRect(&rtTextCropped, &rClip, prcDirty);
 
+			// Draw audio waveform
 			if (clip.m_Audio and intersect)
 			{
 				double MIPSampleRate = (double)clip.m_Audio->m_Data->m_SampleRate / (double)clip.m_Audio->m_MIP->spm;
@@ -1033,7 +1035,6 @@ void TrackEditor::OnMouseMove(short mX, short mY, bool Shift, bool Ctrl)
 		m_DragOffset += mXDiff;
 		m_DragClipOffset = m_DragOffset * Doc().m_Zoom;
 
-
 		// Get the clip
 		Clip& clip = Doc().m_Tracks[m_DragData.m_iTrack].m_Clips[m_DragData.m_iClip];
 
@@ -1127,13 +1128,16 @@ bool TrackEditor::OnCommand(UINT cmd)
 
 			track.m_SelClips.clear();
 
-			// Delete any slected keyframes
-			std::sort(track.GetCurrentAutomation().m_SelKeys.begin(), track.GetCurrentAutomation().m_SelKeys.end(), std::greater<unsigned>());
+			// Delete any selected keyframes
+			if (track.m_CurrentAutomation != -1)
+			{
+				std::sort(track.GetCurrentAutomation().m_SelKeys.begin(), track.GetCurrentAutomation().m_SelKeys.end(), std::greater<unsigned>());
 
-			for (int selKey : track.GetCurrentAutomation().m_SelKeys)
-				track.GetCurrentAutomation().m_Keyframes.erase(track.GetCurrentAutomation().m_Keyframes.begin() + selKey);
+				for (int selKey : track.GetCurrentAutomation().m_SelKeys)
+					track.GetCurrentAutomation().m_Keyframes.erase(track.GetCurrentAutomation().m_Keyframes.begin() + selKey);
 
-			track.GetCurrentAutomation().m_SelKeys.clear();
+				track.GetCurrentAutomation().m_SelKeys.clear();
+			}
 		}
 
 		InvalidateRect(m_hWnd, NULL, FALSE);
@@ -1598,10 +1602,10 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 
 			control->m_TimeEditRef->SetTime(control->m_PlayThumbPos, control->m_Recording);
 
-			std::wstring str = std::to_wstring(control->Doc().m_Tracks[0].GetCurrentAutomation().ValueAtTime(control->m_PlayThumbPos));
+			//std::wstring str = std::to_wstring(control->Doc().m_Tracks[0].GetCurrentAutomation().ValueAtTime(control->m_PlayThumbPos));
 
-			OutputDebugString(str.c_str());
-			OutputDebugString(L"\n");
+			//OutputDebugString(str.c_str());
+			//OutputDebugString(L"\n");
 
 		}
 
