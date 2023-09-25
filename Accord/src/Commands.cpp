@@ -13,20 +13,13 @@ LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 	case ID_FILE_OPEN:
 		return FileOpen(hWnd);
 	case ID_FILE_OPENPROJECT:
-	{
-		ReadProjectFile(L"C://Users//Daniel//Desktop//test.acc", GetDoc());
-		InvalidateTrackEditor();
-		return true;
-	}
+		return ProjectOpen(hWnd);
 	case ID_FILE_IMPORT:
 		return FileImport(hWnd);
-	case ID_FILE_SAVE:
-	{
-		WriteProjectFile(L"C://Users//Daniel//Desktop//test.acc", GetDoc());
-		return true;
-	}
 	case ID_FILE_SAVEAS:
 		return FileSaveAs(hWnd);
+	case ID_FILE_SAVEPROJECTAS:
+		return ProjectSaveAs(hWnd);
 	case ID_FILE_DELETEUNUSED:
 		return DeleteUnusedAudioClips();
 	case ID_EDIT_DELETE:
@@ -53,6 +46,20 @@ LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 		return TimeDisplayBeatsAndBars(hWnd);
 	case ID_TRACKS_ADDTRACK:
 		return AddTrack();
+	case ID_TRACKS_ADDNOTECLIP:
+	{
+		if (GetDoc().m_SelTrack > -1 and GetDoc().m_SelTrack < GetDoc().m_Tracks.size())
+		{
+			Clip newClip;
+			newClip.m_Type = ClipType::CLIP_MIDI;
+			newClip.m_Text = L"MIDI";
+			newClip.m_Length = 10;
+
+			GetDoc().m_Tracks[GetDoc().m_SelTrack].m_Clips.push_back(newClip);
+		}
+		InvalidateTrackEditor();
+		return 0;
+	}
 	case ID_PLAYBACK_STOP:
 		return Stop();
 	case ID_PLAYBACK_RECORD:
@@ -67,6 +74,8 @@ LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 		return ShowAudioClips(hWnd);
 	case ID_WINDOW_EFFECT:
 		return ShowEffectStack(hWnd);
+	case ID_WINDOW_NOTEEDITOR:
+		return ShowNoteEditor(hWnd);
 	case ID_FILE_EXIT:
 	{
 		PaneCollection::m_pWaveform->m_Editor->audiocontext->Stop();
@@ -75,7 +84,6 @@ LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 	}
 	}
 	return 1;
-
 }
 
 inline LRESULT Commands::FileOpen(HWND hWnd)
@@ -167,6 +175,36 @@ inline LRESULT Commands::FileImport(HWND hWnd)
 	return 0;
 }
 
+inline LRESULT Commands::ProjectOpen(HWND hWnd)
+{
+	OPENFILENAME ofn;       // common dialog box structure
+	WCHAR szFile[260];     // buffer for file name
+
+	// Initialize OPENFILENAME
+	ZeroMemory(&ofn, sizeof(ofn));
+	ofn.lStructSize = sizeof(ofn);
+	ofn.hwndOwner = hWnd;
+	ofn.lpstrFile = szFile;
+	// Set lpstrFile[0] to '\0' so that GetOpenFileName does not 
+	// use the contents of szFile to initialize itself.
+	ofn.lpstrFile[0] = L'\0';
+	ofn.nMaxFile = sizeof(szFile);
+	ofn.lpstrFilter = L"Accord Project (.acc)\0*.acc\0";
+	ofn.nFilterIndex = 1;
+	ofn.nMaxFileTitle = 100;
+	ofn.lpstrInitialDir = NULL;
+	ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST;
+
+	if (GetOpenFileName(&ofn) == TRUE)
+	{
+		std::wstring filepath(szFile);
+		ReadProjectFile(filepath, GetDoc());
+		InvalidateTrackEditor();
+	}
+
+	return 0;
+}
+
 inline LRESULT Commands::FileSaveAs(HWND hWnd)
 {
 	OPENFILENAME ofn;       // common dialog box structure
@@ -241,6 +279,36 @@ inline LRESULT Commands::FileSaveAs(HWND hWnd)
 	}
 	else
 		return 0;
+
+	return 0;
+}
+
+inline LRESULT Commands::ProjectSaveAs(HWND hWnd)
+{
+	OPENFILENAME ofn;       // common dialog box structure
+	WCHAR szFile[260];     // buffer for file name
+
+	// Initialize OPENFILENAME
+	ZeroMemory(&ofn, sizeof(ofn));
+	ofn.lStructSize = sizeof(ofn);
+	ofn.hwndOwner = hWnd;
+	ofn.lpstrFile = szFile;
+	ofn.lpstrFile[0] = L'\0';
+	ofn.nMaxFile = sizeof(szFile);
+	ofn.lpstrFilter = L"Accord Project (.acc)\0*.acc\0";
+	ofn.lpstrDefExt = L"Accord Project (.acc)\0*.acc\0";
+	ofn.nFilterIndex = 0;
+	ofn.lpstrFileTitle = NULL;
+	ofn.nMaxFileTitle = 0;
+	ofn.lpstrInitialDir = NULL;
+	ofn.Flags = OFN_PATHMUSTEXIST;
+
+	// Display the save dialog box. 
+	if (GetSaveFileName(&ofn) == TRUE)
+	{
+		std::wstring filepath(szFile);
+		WriteProjectFile(filepath, GetDoc());
+	}
 
 	return 0;
 }
@@ -545,8 +613,14 @@ inline LRESULT Commands::ShowAudioClips(HWND hWnd)
 	return 0;
 }
 
-LRESULT Commands::ShowEffectStack(HWND hWnd)
+inline LRESULT Commands::ShowEffectStack(HWND hWnd)
 {
 	ShowWindow(PaneCollection::m_Pane_EffectStack->m_hWnd, SW_SHOWNORMAL);
+	return 0;
+}
+
+inline LRESULT Commands::ShowNoteEditor(HWND hWnd)
+{
+	ShowWindow(PaneCollection::m_Pane_NoteEditor->m_hWnd, SW_SHOWNORMAL);
 	return 0;
 }

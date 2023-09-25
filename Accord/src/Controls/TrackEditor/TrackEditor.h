@@ -59,6 +59,7 @@ public:
 	std::vector<Clip*> m_RecordingClips;
 
 	bool m_MouseMove = false; // Canvas move in progress
+	bool m_MouseMoved = false; // Did it actually move
 
 	// Information about a dragging operation
 	DragData m_DragData;
@@ -126,7 +127,7 @@ protected:
 	void PaintClips(HDC hDC, RECT* client, RECT* prcDirty, BOOL bErase);
 	void Paint(HWND hWnd);
 
-	void OnMouseDown(short mX, short mY, bool CtrlDown, bool ShiftDown);
+	void OnMouseDown(short mX, short mY, bool CtrlDown, bool ShiftDown, bool DblClick);
 	void OnMouseUp(short mX, short mY);
 	void OnMouseMove(short mX, short mY, bool Shift, bool Ctrl);
 	bool OnCommand(UINT cmd);

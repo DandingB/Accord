@@ -22,6 +22,7 @@ struct MIP_Sample;
 void GenerateMIP(MIP_AudioData* &mip, AudioData* data, int spm);
 void GenerateMIP2Back(MIP_AudioData* &mip, AudioData* data, int spm);
 bool ReadWAVFile(AudioData* &data, std::wstring path);
+bool WriteWAVFile(AudioData* data, std::wstring path);
 
 enum class EffectEventType{ NoteOn , NoteOff, NotePlaying };
 
@@ -76,7 +77,7 @@ class AudioData
 public:
 	unsigned m_nChannels; // number of channels
 	unsigned m_SampleRate; // samples per secord
-	unsigned m_BitDepth; // bitdepth (not used, always 32-bit float)
+	unsigned m_BitDepth; // bitdepth (always 32-bit float)
 	unsigned m_nSamples; // number of samples
 	double m_Length; // length in seconds
 

@@ -84,6 +84,7 @@ HRESULT STDMETHODCALLTYPE Pane_TrackEditor::DragEnter(IDataObject* pDataObj, DWO
         SetDropTip(pDataObj, DROPIMAGE_MOVE, tip.c_str(), NULL);
 
         Clip newClip;
+        newClip.m_Type = ClipType::CLIP_AUDIO;
         newClip.m_StartPos = 0.0;
         newClip.m_Length = audioClip->m_Data->m_Length;
         newClip.m_AudioStartPos = 0.0;

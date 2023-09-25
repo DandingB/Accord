@@ -54,11 +54,13 @@ IDR_MAIN_MENU MENU
 BEGIN
     POPUP "File"
     BEGIN
+        MENUITEM "Import \t Ctrl+I",            ID_FILE_IMPORT
+        MENUITEM SEPARATOR
         MENUITEM "Open \t Ctrl+O",              ID_FILE_OPEN
         MENUITEM "Open Project",                ID_FILE_OPENPROJECT
-        MENUITEM "Import \t Ctrl+I",            ID_FILE_IMPORT
-        MENUITEM "Save",                        ID_FILE_SAVE
+        MENUITEM SEPARATOR
         MENUITEM "Save As...",                  ID_FILE_SAVEAS
+        MENUITEM "Save Project As...",          ID_FILE_SAVEPROJECTAS
         MENUITEM SEPARATOR
         MENUITEM "Delete Unused Audio Clips",   ID_FILE_DELETEUNUSED
         MENUITEM SEPARATOR
@@ -94,6 +96,8 @@ BEGIN
     POPUP "Tracks"
     BEGIN
         MENUITEM "Add Track",                   ID_TRACKS_ADDTRACK
+        MENUITEM SEPARATOR
+        MENUITEM "Add Note Clip",               ID_TRACKS_ADDNOTECLIP
     END
     POPUP "Playback"
     BEGIN
@@ -107,6 +111,7 @@ BEGIN
     BEGIN
         MENUITEM "Audio Clips",                 ID_WINDOW_AUDIOCLIPS
         MENUITEM "Effect Stack",                ID_WINDOW_EFFECT
+        MENUITEM "Note Editor",                 ID_WINDOW_NOTEEDITOR
         MENUITEM "Track Editor",                ID_WINDOW_TRACKEDITOR
         MENUITEM "Waveform Editor",             ID_WINDOW_WAVEFORMEDITOR
     END

@@ -51,7 +51,8 @@ bool ReadWAVFile(AudioData*& data, std::wstring path)
 
 	data->m_nChannels = fmt.nChannels;
 	data->m_SampleRate = fmt.nSamplesPerSec;
-	data->m_BitDepth = fmt.wBitsPerSample;
+	data->m_BitDepth = 32;
+	//TODO: format tag should be read: 1 for PCM (int, DWORD ...) and 3 for float
 
 	SetFilePointer(file, 4, NULL, FILE_CURRENT);
 
@@ -81,7 +82,8 @@ bool ReadWAVFile(AudioData*& data, std::wstring path)
 	{
 		for (unsigned channel = 0; channel < data->m_nChannels; channel++)
 		{
-			if (data->m_BitDepth == 32)
+			// Here we are reading 32 bit as floating point
+			if (data->m_BitDepth == 32 and fmt.wFormatTag == 3)
 			{
 				memcpy(&data->m_Data[channel][i], &tempBytes[currentByte], 4);
 				currentByte+=4;
@@ -126,4 +128,92 @@ bool ReadWAVFile(AudioData*& data, std::wstring path)
 	OutputDebugString(L"\n");
 
 	return true;
+}
+
+bool WriteWAVFile(AudioData* data, std::wstring path)
+{
+	auto begin = std::chrono::high_resolution_clock::now(); // Performance mesaure start <-----------------
+
+	HANDLE file;
+	DWORD byteswritten;
+	unsigned nBytes;
+	int readmode = 1;
+
+	file = CreateFile(path.c_str(), GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (file == INVALID_HANDLE_VALUE)
+	{
+		return false;
+	}
+
+	// Write magic code
+	char riff[5] = { "RIFF" };
+	if (!WriteFile(file, riff, 4, &byteswritten, NULL))
+		return false;
+
+	int chunkSize = 36 + (data->m_nSamples * data->m_nChannels * data->m_BitDepth / 8);
+	if (!WriteFile(file, &chunkSize, sizeof(int), &byteswritten, NULL))
+		return false;
+
+	char format[5] = { "WAVE" };
+	if (!WriteFile(file, format, 4, &byteswritten, NULL))
+		return false;
+
+	char subchunk1ID[5] = { "fmt " };
+	if (!WriteFile(file, &subchunk1ID, 4, &byteswritten, NULL))
+		return false;
+
+	int subchunk1Size = 16;
+	if (!WriteFile(file, &subchunk1Size, sizeof(int), &byteswritten, NULL))
+		return false;
+
+	// Wave header, fill it out with data
+	WAVEFORMATEX fmt;
+	fmt.wFormatTag = 3; //Floating point //TODO: more choices, PCM?
+	fmt.nChannels = (WORD)data->m_nChannels;
+	fmt.nSamplesPerSec = (DWORD)data->m_SampleRate;
+	fmt.nAvgBytesPerSec = (DWORD)(data->m_SampleRate * data->m_nChannels * data->m_BitDepth / 8);
+	fmt.nBlockAlign = (WORD)(data->m_nChannels * data->m_BitDepth / 8);
+	fmt.wBitsPerSample = 32; // Always 32 bit (float) //TODO: more choices?
+
+	if (!WriteFile(file, &fmt, sizeof(WAVEFORMATEX) - 2, &byteswritten, NULL))
+		return false;
+
+	char subchunk2ID[5] = { "data" };
+	if (!WriteFile(file, &subchunk2ID, 4, &byteswritten, NULL))
+		return false;
+
+	int subchunk2Size = (data->m_nSamples * data->m_nChannels * data->m_BitDepth / 8);
+	if (!WriteFile(file, &subchunk2Size, sizeof(int), &byteswritten, NULL))
+		return false;
+
+	// Temporary bytes
+	std::vector<byte> tempBytes;
+	tempBytes.resize(subchunk2Size);
+
+	long long currentByte = 0;
+	for (unsigned i = 0; i < data->m_nSamples; i++)
+	{
+		for (unsigned channel = 0; channel < data->m_nChannels; channel++)
+		{
+			if (data->m_BitDepth == 32)
+			{
+				float sample = data->m_Data[channel][i];
+				memcpy(&tempBytes[currentByte], &sample, sizeof(float));
+				currentByte += 4;
+			}
+		}
+	}
+
+	if (!WriteFile(file, tempBytes.data(), subchunk2Size, &byteswritten, NULL))
+		return false;
+
+	CloseHandle(file);
+
+	auto end = std::chrono::high_resolution_clock::now(); // Performance mesaure end <-----------------
+	std::wstring str = L"WriteWAVFile() took: " + std::to_wstring(std::chrono::duration_cast<std::chrono::milliseconds>(end - begin).count()) + L" ms!";
+	OutputDebugString(str.c_str());
+	OutputDebugString(L"\n");
+
+	return true;
+
 }

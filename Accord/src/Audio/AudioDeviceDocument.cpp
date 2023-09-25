@@ -157,10 +157,10 @@ void AudioDeviceDocument::OutputThread()
 
 						for (Clip& clip : track.m_Clips)
 						{
-							if (!clip.m_Notes)
+							if (clip.m_Type != ClipType::CLIP_MIDI)
 								continue;
 
-							for (Note& note : clip.m_Notes->m_Notes)
+							for (Note& note : clip.m_Notes.m_Notes)
 							{
 								double bufferStart = (double)m_SamplePos / 48000.0;
 								double bufferEnd = (double)(m_SamplePos + m_nBlockSamples) / 48000.0;
@@ -264,7 +264,7 @@ inline void AudioDeviceDocument::FillTrackBuffer(SamplePos& docPos, Track& track
 
 	for (Clip& clip : track.m_Clips)
 	{
-		if (clip.m_Audio and !clip.m_RecordingClip)
+		if (clip.m_Type == ClipType::CLIP_AUDIO and clip.m_Audio and !clip.m_RecordingClip)
 		{
 			audioStartPos = clip.m_AudioStartPos * (double)m_SampleRate;
 

@@ -1,4 +1,6 @@
 #include "FileWriter.h"
+#include "Audio/AudioClipManager.h"
+#include <filesystem>
 
 void WriteStringW(std::wstring str, FILE* file)
 {
@@ -23,34 +25,10 @@ void ReadStringW(std::wstring& str, FILE* file)
 
 void WriteProjectFile(std::wstring filepath, Document& doc)
 {
-	//{
+	std::wstring directory = std::filesystem::path{ filepath }.parent_path().wstring();
+	std::wstring audiodirectory = directory + L"\\Audio Clips\\";
 
-	//	Effect& effect = *(GetDoc().m_Tracks[0].m_Effects[0]);
-	//	PluginEffect& plugEffect = (PluginEffect&)effect;
-
-	//	{
-	//		FILE* file = fopen("C:\\Users\\Daniel\\Desktop\\Component.state", "wb");
-
-	//		StateStreamer streamer(0);
-	//		Steinberg::tresult result1 = plugEffect.m_Plugin->m_Component->getState(&streamer);
-	//		streamer.WriteState(file);
-
-	//		fclose(file);
-	//	}
-
-	//	//{
-	//	//	FILE* file = fopen("C:\\Users\\Daniel\\Desktop\\Controller.state", "wb");
-
-	//	//	StateStreamer streamer(file);
-	//	//	Steinberg::tresult result2 = plugEffect.m_Plugin->m_EditController->getState(&streamer);
-
-	//	//	fclose(file);
-	//	//}
-
-	//	return;
-	//}
-
-
+	CreateDirectoryW(audiodirectory.c_str(), NULL);
 
 	FILE* file;
 	if (_wfopen_s(&file, filepath.c_str(), L"wb") == 0)
@@ -89,12 +67,40 @@ void WriteProjectFile(std::wstring filepath, Document& doc)
 			for (int i = 0; i < nClips; i++)
 			{
 				Clip& clip = track.m_Clips[i];
+
+
 				fwrite(&clip.m_StartPos, sizeof(double), 1, file);
 				fwrite(&clip.m_Length, sizeof(double), 1, file);
 				fwrite(&clip.m_AudioStartPos, sizeof(double), 1, file);
 				WriteStringW(clip.m_Text, file);
 
-				// Audio Clip Identification
+				if (clip.m_Type == ClipType::CLIP_AUDIO and clip.m_Audio)
+				{
+					if (clip.m_Audio->m_Path == L"")
+					{
+						std::wstring filepath = directory + L"\\Audio Clips\\" + clip.m_Audio->m_Name + L".wav";
+						clip.m_Audio->SaveAudioFile(filepath);
+						clip.m_Audio->m_Path = filepath;
+					}
+
+					WriteStringW(L"AUDIO", file);
+					WriteStringW(clip.m_Audio->m_Path, file); // TODO: GUID?
+				}
+				else if (clip.m_Type == ClipType::CLIP_MIDI)
+				{
+					WriteStringW(L"MIDI", file);
+
+					size_t nNotes = clip.m_Notes.m_Notes.size();
+					fwrite(&nNotes, sizeof(size_t), 1, file);
+
+					for (size_t i = 0; i < nNotes; i++)
+						fwrite(&clip.m_Notes.m_Notes[i], sizeof(Note), 1, file);
+
+				}
+				else
+					WriteStringW(L"NONE", file);
+
+
 			}
 
 			// Automation
@@ -148,45 +154,9 @@ void WriteProjectFile(std::wstring filepath, Document& doc)
 	}
 }
 
-double m_StartPos = 0.0;
-double m_Length = 0.0;
-double m_AudioStartPos = 0.0;
-std::wstring m_Text;
-
-bool m_RecordingClip = false;
-
-// Clip data
-AudioClip* m_Audio = nullptr;
-NoteClip* m_Notes = nullptr;
-
 
 void ReadProjectFile(std::wstring filepath, Document& doc)
 {
-	//{
-
-
-	//	// Create and load VST3 plugin
-	//	PluginEffect* vstPlugin = new PluginEffect(g_hMainWnd, L"C:\\Users\\Daniel\\Documents\\VST 3\\DReverb.vst3", true);
-	//	GetDoc().m_Tracks[0].m_Effects.push_back(vstPlugin);
-
-	//	{
-	//		FILE* file = fopen("C:\\Users\\Daniel\\Desktop\\Component.state", "rb");
-	//		StateStreamer streamer(0, file);
-	//		Steinberg::tresult result1 = vstPlugin->m_Plugin->m_Component->setState(&streamer);
-	//		fclose(file);
-	//	}
-	//	//{
-	//	//	FILE* file = fopen("C:\\Users\\Daniel\\Desktop\\Controller.state", "rb");
-	//	//	StateStreamer streamer(file);
-	//	//	//Steinberg::tresult result2 = vstPlugin->m_Plugin->m_EditController->setComponentState(&streamer);
-	//	//	Steinberg::tresult result3 = vstPlugin->m_Plugin->m_EditController->setState(&streamer);
-	//	//	fclose(file);
-	//	//}
-	//	return;
-	//}
-
-
-
 	FILE* file;
 	if (_wfopen_s(&file, filepath.c_str(), L"rb") == 0)
 	{
@@ -228,14 +198,67 @@ void ReadProjectFile(std::wstring filepath, Document& doc)
 			for (int i = 0; i < nClips; i++)
 			{
 				Clip newClip;
+
 				fread(&newClip.m_StartPos, sizeof(double), 1, file);
 				fread(&newClip.m_Length, sizeof(double), 1, file);
 				fread(&newClip.m_AudioStartPos, sizeof(double), 1, file);
 				ReadStringW(newClip.m_Text, file);
 
-				newTrack.m_Clips.push_back(newClip);
+				std::wstring type;
+				ReadStringW(type, file);
 
-				// Audio Clip Identification
+				if (type == L"AUDIO")
+				{
+					newClip.m_Type = ClipType::CLIP_AUDIO;
+
+					std::wstring filepath;
+					ReadStringW(filepath, file);
+
+					// Check if audio clip is already loaded
+					for (AudioClip* existingClip : AudioClipManager::GetClips())
+					{
+						if (existingClip->m_Path == filepath)
+							newClip.m_Audio = existingClip;
+					}
+
+					// If audio clip is not loaded
+					if (!newClip.m_Audio)
+					{
+						AudioClip* audioclip = new AudioClip;
+						if (!audioclip->LoadAudioFile(filepath))
+						{
+							MessageBox(NULL, TEXT("Non-supported format."), TEXT("Error"), MB_ICONERROR);
+							delete audioclip;
+						}
+						else
+						{
+							audioclip->m_Name = newClip.m_Text;
+							newClip.m_Audio = audioclip;
+							AudioClipManager::AddClip(audioclip);
+							//PaneCollection::m_Pane->UpdateClipList();
+						}
+					}
+				}
+				else if (type == L"MIDI")
+				{
+					newClip.m_Type = ClipType::CLIP_MIDI;
+
+					//NoteClip* noteClip = new NoteClip;
+
+					size_t nNotes;
+					fread(&nNotes, sizeof(size_t), 1, file);
+
+					for (size_t i = 0; i < nNotes; i++)
+					{
+						Note note;
+						fread(&note, sizeof(Note), 1, file);
+						newClip.m_Notes.m_Notes.push_back(note);
+					}
+
+					//newClip.m_Notes = noteClip;
+				}
+
+				newTrack.m_Clips.push_back(newClip);
 			}
 
 			// Automation

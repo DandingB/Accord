@@ -15,6 +15,16 @@ bool AudioClip::LoadAudioFile(std::wstring filename)
 	m_MIP = nullptr;
 	GenerateMIP(m_MIP, m_Data, 512);
 
+	m_Path = filename;
+
+	return true;
+}
+
+bool AudioClip::SaveAudioFile(std::wstring filename)
+{
+	if (!WriteWAVFile(m_Data, filename))
+		return false;
+
 	return true;
 }
 

@@ -169,6 +169,7 @@
     <ClCompile Include="src\Controls\DragAndDrop.cpp" />
     <ClCompile Include="src\Controls\EffectStack\EffectStackEditor.cpp" />
     <ClCompile Include="src\Controls\ListView.cpp" />
+    <ClCompile Include="src\Controls\NoteEditor\NoteEditor.cpp" />
     <ClCompile Include="src\Controls\Textbox.cpp" />
     <ClCompile Include="src\Controls\TrackEditor\Document.cpp" />
     <ClCompile Include="src\Controls\TrackEditor\TrackControls.cpp" />
@@ -196,6 +197,7 @@
     <ClCompile Include="src\Application.cpp" />
     <ClCompile Include="src\Panes\DerivedPane.cpp" />
     <ClCompile Include="src\Panes\Pane_EffectStack.cpp" />
+    <ClCompile Include="src\Panes\Pane_NoteEditor.cpp" />
     <ClCompile Include="src\Panes\Pane_TrackEditor.cpp" />
     <ClCompile Include="src\Panes\Pane_Waveform.cpp" />
     <ClCompile Include="src\Rendering\Context.cpp" />
@@ -214,6 +216,7 @@
     <ClInclude Include="src\Controls\DragAndDrop.h" />
     <ClInclude Include="src\Controls\EffectStack\EffectStackEditor.h" />
     <ClInclude Include="src\Controls\ListView.h" />
+    <ClInclude Include="src\Controls\NoteEditor\NoteEditor.h" />
     <ClInclude Include="src\Controls\Textbox.h" />
     <ClInclude Include="src\Controls\TrackEditor\Document.h" />
     <ClInclude Include="src\Controls\TrackEditor\TrackControls.h" />
@@ -242,6 +245,7 @@
     <ClInclude Include="src\Application.h" />
     <ClInclude Include="src\Panes\DerivedPane.h" />
     <ClInclude Include="src\Panes\Pane_EffectStack.h" />
+    <ClInclude Include="src\Panes\Pane_NoteEditor.h" />
     <ClInclude Include="src\Panes\Pane_TrackEditor.h" />
     <ClInclude Include="src\Panes\Pane_Waveform.h" />
     <ClInclude Include="src\Rendering\Context.h" />

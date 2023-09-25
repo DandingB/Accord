@@ -13,10 +13,14 @@ public:
 	// Name of the audio clip
 	std::wstring m_Name;
 
+	// Path to the audio file. If no file, then blank
+	std::wstring m_Path = L"";
+
 public:
 	AudioClip();
 
 	bool LoadAudioFile(std::wstring filename);
+	bool SaveAudioFile(std::wstring filename);
 	void Release();
 };
 

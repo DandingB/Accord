@@ -1,5 +1,5 @@
-
 #include "TrackEditor.h"
+#include "PaneCollection.h"
 
 BOOL TrackEditor::m_bIsRegistered = TrackEditor::RegisterWndClass();
 
@@ -7,7 +7,7 @@ BOOL TrackEditor::RegisterWndClass()
 {
 	WNDCLASS wc = { 0 };
 
-	wc.style = CS_GLOBALCLASS;
+	wc.style = CS_GLOBALCLASS | CS_DBLCLKS;
 	wc.lpfnWndProc = WndProc;
 	wc.hCursor = NULL;
 	wc.lpszClassName = TEditor;
@@ -62,15 +62,17 @@ TrackEditor::TrackEditor(HWND parent, std::wstring text, UINT x, UINT y, UINT wi
 	track1.m_Automation.push_back(panCurve);
 	track1.m_Color = {100,200,200};
 
-	NoteClip* noteClip = new NoteClip;
-	noteClip->m_Notes.push_back({0.0, 1.0, 0, 70, 0.f, 1.f});
-	noteClip->m_Notes.push_back({1.0, 1.0, 0, 72, 0.f, 1.f});
-	noteClip->m_Notes.push_back({2.0, 1.0, 0, 74, 0.f, 1.f});
-
 	Clip newClip;
+
+	//NoteClip* noteClip = new NoteClip;
+	newClip.m_Notes.m_Notes.push_back({0.0, 1.0, 0, 70, 0.f, 1.f});
+	newClip.m_Notes.m_Notes.push_back({1.0, 1.0, 0, 72, 0.f, 1.f});
+	newClip.m_Notes.m_Notes.push_back({2.0, 1.0, 0, 74, 0.f, 1.f});
+
+	
+	newClip.m_Type = ClipType::CLIP_MIDI;
 	newClip.m_Text = L"MIDI";
 	newClip.m_Length = 10;
-	newClip.m_Notes = noteClip;
 	track1.m_Clips.push_back(newClip);
 
 	Track track2;
@@ -317,6 +319,7 @@ void TrackEditor::StartRecording()
 			//double inputLatency = 0.28;
 
 			Clip recordingClip; // Create new clip
+			recordingClip.m_Type = ClipType::CLIP_AUDIO;
 			recordingClip.m_StartPos = m_PlayThumbPos;
 			recordingClip.m_AudioStartPos = m_PlayThumbPos;
 			recordingClip.m_Length = 0.01;
@@ -362,7 +365,6 @@ void TrackEditor::StartRecording()
 	Play();
 
 }
-
 
 void TrackEditor::PaintBackground(HDC hDC, RECT* client, RECT* prcDirty, BOOL bErase)
 {
@@ -604,6 +606,35 @@ void TrackEditor::PaintClips(HDC hDC, RECT* client, RECT* prcDirty, BOOL bErase)
 
 				}
 			}
+			// Draw MIDI notes
+			if (clip.m_Type == ClipType::CLIP_MIDI and intersect)
+			{
+				int16_t highest = clip.m_Notes.GetHighestNote();
+				int16_t lowest = clip.m_Notes.GetLowestNote();
+				int16_t diff = highest - lowest;
+				if (diff < 8)
+					diff = 8;
+
+				for (unsigned i = 0; i < clip.m_Notes.m_Notes.size(); i++)
+				{
+					Note& note = clip.m_Notes.m_Notes[i];
+					double startX = note.m_StartPos / Doc().m_Zoom;
+					double endX = (note.m_StartPos + note.m_Length) / Doc().m_Zoom;
+
+					double notePos = ((double)(note.m_Pitch - lowest) / (double)(diff)) * (track.m_TrackHeight - 30);
+					double posY = height + track.m_TrackHeight - 10 - notePos - Doc().m_VertPos;
+
+					RECT rNote = { rClipAudio.left + startX, 
+									posY - (1 / (double)diff) * (track.m_TrackHeight - 30),
+									rClipAudio.left + endX, 
+									posY};
+
+					intersect = IntersectRect(&rNote, &rNote, &rClip);
+
+					if (intersect)
+						FillRect(hDC, &rNote, bSnapPoint);
+				}
+			}
 		}
 
 		///////////////
@@ -752,7 +783,7 @@ void TrackEditor::Paint(HWND hWnd)
 }
 
 
-void TrackEditor::OnMouseDown(short mX, short mY, bool CtrlDown, bool ShiftDown)
+void TrackEditor::OnMouseDown(short mX, short mY, bool CtrlDown, bool ShiftDown, bool DblClick)
 {
 	RECT rClient;
 	GetClientRect(m_hWnd, &rClient);
@@ -993,9 +1024,16 @@ void TrackEditor::OnMouseMove(short mX, short mY, bool Shift, bool Ctrl)
 			ScrollWindow(m_Timeline, mXDiff, 0, NULL, NULL);
 			ScrollWindow(m_TrackPanel, 0, mYDiff, NULL, NULL);
 		}
+
+		OutputDebugString(L"Moving canvas");
+
+		m_MouseMoved = true;
 	}
 	else
-		SetUICursorByPosition(mX, mY);
+	{
+		if (m_DragData.m_Mode == DragOperation::NO_OP)
+			SetUICursorByPosition(mX, mY);
+	}
 
 	// The user is moving a clip.
 	if (m_DragData.m_Mode == DragOperation::MOVE)
@@ -1124,7 +1162,18 @@ bool TrackEditor::OnCommand(UINT cmd)
 			std::sort(track.m_SelClips.begin(), track.m_SelClips.end(), std::greater<unsigned>());
 
 			for (unsigned clip : track.m_SelClips)
+			{
+				// If this is a note clip, delete
+				//if (track.m_Clips[clip].m_Notes)
+				{
+					//delete track.m_Clips[clip].m_Notes;
+
+					// If note clip is open in editor, delete ref. TODO: Reference system?
+					if (PaneCollection::m_Pane_NoteEditor->m_NoteEditor->m_CurrentNoteClip = &track.m_Clips[clip].m_Notes)
+						PaneCollection::m_Pane_NoteEditor->m_NoteEditor->m_CurrentNoteClip = nullptr;
+				}
 				track.m_Clips.erase(track.m_Clips.begin() + clip);
+			}
 
 			track.m_SelClips.clear();
 
@@ -1486,7 +1535,7 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 		mX = GET_X_LPARAM(lp);
 		mY = GET_Y_LPARAM(lp);
 
-		control->OnMouseDown(mX, mY, (wp & MK_CONTROL), (wp & MK_SHIFT));
+		control->OnMouseDown(mX, mY, (wp & MK_CONTROL), (wp & MK_SHIFT), false);
 
 		return 0;
 	}
@@ -1501,6 +1550,26 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 
 		return 0;
 	}
+	case WM_LBUTTONDBLCLK:
+	{
+		short mX, mY;
+		mX = GET_X_LPARAM(lp);
+		mY = GET_Y_LPARAM(lp);
+
+		HitTestResult hittest = DocumentHitTest(mX, mY, control->Doc());
+		Track& track = control->Doc().m_Tracks[hittest.iTrack];
+
+		// Show Note Editor if dbl click on note clip
+		if (track.m_Clips[hittest.iClip].m_Type == ClipType::CLIP_MIDI)
+		{
+			PaneCollection::m_Pane_NoteEditor->m_NoteEditor->m_CurrentNoteClip = &track.m_Clips[hittest.iClip].m_Notes;
+			ShowWindow(PaneCollection::m_Pane_NoteEditor->m_hWnd, SW_SHOWNORMAL);
+		}
+
+		//control->OnMouseDown(mX, mY, (wp & MK_CONTROL), (wp & MK_SHIFT), true);
+
+		return 0;
+	}
 	case WM_RBUTTONDOWN:
 	{
 		short mX, mY;
@@ -1511,15 +1580,39 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 		control->SetUICursor(UICursor::CURSOR_MOVE);
 		control->m_MouseMove = true;
 
+		control->m_mLastPosX = mX;
+		control->m_mLastPosY = mY;
 		return 0;
 	}
 	case WM_RBUTTONUP:
 	{
+		short mX, mY;
+		mX = GET_X_LPARAM(lp);
+		mY = GET_Y_LPARAM(lp);
+
+		POINT p;
+		GetCursorPos(&p);
+
+		if (!control->m_MouseMoved)
+		{
+			HMENU hPopupMenu = CreatePopupMenu();
+			InsertMenu(hPopupMenu, 0, MF_BYPOSITION | MF_STRING, CMD_TRACKUP, L"New Note Clip");
+			InsertMenu(hPopupMenu, 2, MF_BYPOSITION | MF_SEPARATOR, NULL, NULL);
+			InsertMenu(hPopupMenu, 3, MF_BYPOSITION | MF_STRING, CMD_DELETETRACK, L"Delete");
+			InsertMenu(hPopupMenu, 4, MF_BYPOSITION | MF_SEPARATOR, NULL, NULL);
+			InsertMenu(hPopupMenu, 5, MF_BYPOSITION | MF_STRING, CMD_TRACKPROPS, L"Clip Properties");
+
+			SetForegroundWindow(hWnd);
+			TrackPopupMenu(hPopupMenu, TPM_TOPALIGN | TPM_LEFTALIGN, p.x, p.y, 0, hWnd, NULL);
+			DestroyMenu(hPopupMenu);
+		}
+		
 		ReleaseCapture();
 		control->SetUICursor(UICursor::CURSOR_ARROW);
 		control->m_MouseMove = false;
-		InvalidateRect(hWnd, NULL, FALSE);
+		control->m_MouseMoved = false;
 
+		InvalidateRect(hWnd, NULL, FALSE);
 		return 0;
 	}
 	case WM_MOUSEMOVE:

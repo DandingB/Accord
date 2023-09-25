@@ -6,6 +6,7 @@
 DerivedPane* PaneCollection::m_Pane;
 Pane_TrackEditor* PaneCollection::m_Pane_TrackEditor;
 Pane_EffectStack* PaneCollection::m_Pane_EffectStack;
+Pane_NoteEditor* PaneCollection::m_Pane_NoteEditor;
 Pane_Waveform* PaneCollection::m_pWaveform;
 
 
@@ -79,6 +80,9 @@ void PaneCollection::CreatePanes(HWND parent, HWND dockHost, HINSTANCE hInstance
 	DockHost_Dock(dockHost, m_Pane_EffectStack->m_hWnd, DH_CBOTTOM, hTrackEditorNode);
 
 
+	m_Pane_NoteEditor = new Pane_NoteEditor(parent, hInstance, TEXT("Note Editor"), 500, 180, 0);
+	MakeDockable(m_Pane_NoteEditor->m_hWnd, dockHost, resizability);
+
 }
 
 void PaneCollection::ReleaseAll()
@@ -88,6 +92,11 @@ void PaneCollection::ReleaseAll()
 	m_Pane_EffectStack->Release(); // COM object
 	m_Pane->Release(); // COM object
 
+	if (m_Pane_NoteEditor)
+	{
+		m_Pane_NoteEditor->Release();
+		delete m_Pane_NoteEditor;
+	}
 
 	HINSTANCE hInstance = GetModuleHandle(NULL);
 	UnregisterClass(PANE_CLASS, hInstance);

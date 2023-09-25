@@ -7,9 +7,14 @@ namespace Commands
 {
 	LRESULT OnCommand(HWND hWnd, UINT cmd);
 
+
 	inline LRESULT FileOpen(HWND hWnd);
 	inline LRESULT FileImport(HWND hWnd);
+	inline LRESULT ProjectOpen(HWND hWnd);
+
 	inline LRESULT FileSaveAs(HWND hWnd);
+	inline LRESULT ProjectSaveAs(HWND hWnd);
+
 	inline LRESULT DeleteUnusedAudioClips();
 
 	inline LRESULT Split();
@@ -34,4 +39,5 @@ namespace Commands
 	inline LRESULT ShowWaveformEditor(HWND hWnd);
 	inline LRESULT ShowAudioClips(HWND hWnd);
 	inline LRESULT ShowEffectStack(HWND hWnd);
+	inline LRESULT ShowNoteEditor(HWND hWnd);
 }

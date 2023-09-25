@@ -12,11 +12,13 @@
 
 class AudioClip;
 
-enum class UICursor { CURSOR_ARROW, CURSOR_RESIZE_FRONT, CURSOR_RESIZE_BACK, CURSOR_MOVE, CURSOR_KEYADD, CURSOR_KEYMOVE };
+enum class UICursor { CURSOR_ARROW, CURSOR_RESIZE_FRONT, CURSOR_RESIZE_BACK, CURSOR_HAND, CURSOR_MOVE, CURSOR_KEYADD, CURSOR_KEYMOVE, CURSOR_SIDEWAY };
 enum class TimeDisplay { DECIMAL, BEATS_AND_BARS };
 enum class TrackDisplayType { CLIPS, AUTOMATION };
 enum class TrackType { AUDIO, MIDI, BUS };
 enum class HitTestBounds { CLIP_BODY, CLIP_FRONT, CLIP_BACK, KEY_BODY, OUT_OF_TRACK, OUT_OF_CLIP };
+
+enum class ClipType { CLIP_AUDIO, CLIP_MIDI, CLIP_NONE };
 
 struct TrackColor
 {
@@ -75,12 +77,35 @@ struct NoteClip
 {
 	std::vector<Note> m_Notes;
 
+	int16_t GetHighestNote()
+	{
+		int16_t highest = 0;
+		for (Note& note : m_Notes)
+		{
+			if (note.m_Pitch > highest)
+				highest = note.m_Pitch;
+		}
+		return highest;
+	}
+	int16_t GetLowestNote()
+	{
+		int16_t lowest = 32767;
+		for (Note& note : m_Notes)
+		{
+			if (note.m_Pitch < lowest)
+				lowest = note.m_Pitch;
+		}
+		return lowest;
+	}
+
 	// TODO: Pitch bend curves
 };
 
 
 struct Clip
 {
+	ClipType m_Type = ClipType::CLIP_NONE;
+
 	double m_StartPos = 0.0;
 	double m_Length = 0.0;
 	double m_AudioStartPos = 0.0;
@@ -90,7 +115,8 @@ struct Clip
 
 	// Clip data
 	AudioClip* m_Audio = nullptr;
-	NoteClip* m_Notes = nullptr;
+	NoteClip m_Notes;
+
 };
 
 struct Track

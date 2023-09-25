@@ -45,13 +45,16 @@
 #define ID_WINDOW_EFFECT                40058
 #define ID_FILE_SAVE                    40059
 #define ID_FILE_OPENPROJECT             40060
+#define ID_FILE_SAVEPROJECTAS           40061
+#define ID_WINDOW_NOTEEDITOR            40062
+#define ID_TRACKS_ADDNOTECLIP           40063
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        109
-#define _APS_NEXT_COMMAND_VALUE         40061
+#define _APS_NEXT_COMMAND_VALUE         40064
 #define _APS_NEXT_CONTROL_VALUE         1001
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
