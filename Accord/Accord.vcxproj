@@ -135,7 +135,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)_Dependencies\vst3sdk\lib\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>sdk_hosting.lib;sdk_common.lib;base.lib;pluginterfaces.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>sdk_hosting.lib;sdk_common.lib;base.lib;pluginterfaces.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -155,7 +155,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)_Dependencies\vst3sdk\lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>sdk_hosting.lib;sdk_common.lib;base.lib;pluginterfaces.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>sdk_hosting.lib;sdk_common.lib;base.lib;pluginterfaces.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -181,6 +181,8 @@
     <ClCompile Include="src\Dialogs\Preferences.cpp" />
     <ClCompile Include="src\Dialogs\TrackProperties.cpp" />
     <ClCompile Include="src\FileSystem\FileWriter.cpp" />
+    <ClCompile Include="src\MIDI\MIDIEventRecorder.cpp" />
+    <ClCompile Include="src\MIDI\RtMidi.cpp" />
     <ClCompile Include="src\PaneCollection.cpp" />
     <ClCompile Include="src\Panes\Pane.cpp" />
     <ClCompile Include="src\Controls\ScrollBar.cpp" />
@@ -228,6 +230,8 @@
     <ClInclude Include="src\Dialogs\Preferences.h" />
     <ClInclude Include="src\Dialogs\TrackProperties.h" />
     <ClInclude Include="src\FileSystem\FileWriter.h" />
+    <ClInclude Include="src\MIDI\MIDIEventRecorder.h" />
+    <ClInclude Include="src\MIDI\RtMidi.h" />
     <ClInclude Include="src\PaneCollection.h" />
     <ClInclude Include="src\Panes\Pane.h" />
     <ClInclude Include="src\Controls\ScrollBar.h" />

@@ -114,7 +114,37 @@ public:
 
 					m_Plugin->eventList.addEvent(new_event);
 				}
+				if (event.m_EventType == EffectEventType::NoteOn)
+				{
+					Steinberg::Vst::Event new_event = {};
+					new_event.type = Steinberg::Vst::Event::kNoteOnEvent;
+
+					new_event.sampleOffset = 0;
+
+					new_event.noteOn.noteId = 0;
+					new_event.noteOn.channel = 0;
+					new_event.noteOn.pitch = event.m_Pitch;
+					new_event.noteOn.velocity = event.m_Velocity;
+
+					m_Plugin->eventList.addEvent(new_event);
+
+				}
+				if (event.m_EventType == EffectEventType::NoteOff)
+				{
+					Steinberg::Vst::Event new_event = {};
+					new_event.type = Steinberg::Vst::Event::kNoteOffEvent;
+					new_event.sampleOffset = 0;
+
+					new_event.noteOn.noteId = 0;
+					new_event.noteOn.channel = 0;
+					new_event.noteOn.pitch = event.m_Pitch;
+					new_event.noteOn.velocity = event.m_Velocity;
+
+					m_Plugin->eventList.addEvent(new_event);
+				}
+
 			}
+
 		}
 
 		//m_Plugin->processData.processContext->state =

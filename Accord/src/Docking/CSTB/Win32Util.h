@@ -908,7 +908,7 @@ struct Timer
 		counterStart = 0;
 	}
 
-	void Start()
+	void StartRec()
 	{
 		LARGE_INTEGER li;
 		QueryPerformanceCounter(&li);

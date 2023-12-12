@@ -31,7 +31,7 @@ namespace Commands
 	inline LRESULT AddTrack();
 
 	inline LRESULT Play();
-	inline LRESULT Stop();
+	inline LRESULT StopRec();
 	inline LRESULT Record();
 	inline LRESULT Metronome(HWND hWnd);
 

@@ -52,7 +52,7 @@ AudioDeviceContext::AudioDeviceContext(unsigned samplerate, unsigned channels)
 }
 AudioDeviceContext::~AudioDeviceContext()
 {
-	Stop();
+	StopRec();
 	waveOutClose(hWaveOut);
 
 
@@ -78,7 +78,7 @@ void AudioDeviceContext::Play(AudioData* data, unsigned pos)
 	m_cvBlockNotZero.notify_one();
 }
 
-void AudioDeviceContext::Stop()
+void AudioDeviceContext::StopRec()
 {
 	if (m_bPlaying)
 	{
@@ -198,7 +198,7 @@ AudioRecDevice::~AudioRecDevice()
 		waveInUnprepareHeader(hWaveIn, &header[i], sizeof(WAVEHDR));
  }
 
-void AudioRecDevice::Start(AudioMap map)
+void AudioRecDevice::StartRec(AudioMap map)
 {
 	m_Mapper = map;
 	std::string test = '\n' + std::to_string(m_CurrentBlock) + '\n';
@@ -213,7 +213,7 @@ void AudioRecDevice::Start(AudioMap map)
 	m_bRecording = true;
 }
 
-void AudioRecDevice::Stop()
+void AudioRecDevice::StopRec()
 {
 	if (m_bRecording)
 	{

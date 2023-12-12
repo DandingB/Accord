@@ -181,17 +181,41 @@ void NoteEditor::PaintGrid(HDC hDC, RECT* client, RECT* prcDirty, BOOL bErase)
 
 	case TimeDisplay::BEATS_AND_BARS:
 
-		// Draw time display in beats and bars
-		for (int i = 0; i < (int)GetDoc().m_BPM * (GetDoc().m_TimeLength / 60); i++)
+
+
+		if (m_Zoom < 0.01)
 		{
-			int hPos = std::round((i / (GetDoc().m_BPM / 60.f)) * (1 / m_Zoom) - (m_HorzPos / m_Zoom));
-
-			RECT text = { hPos - 10, 2, hPos + 11, 20 };
-			RECT textCropped; // Crop the line to dirtyRect for better performance
-			intersect = IntersectRect(&textCropped, &text, prcDirty);
-
-			if (m_Zoom < 0.04)
+			// Draw time display in beats and bars
+			for (int i = 0; i < (int)GetDoc().m_BPM * (GetDoc().m_TimeLength / 60 * 4); i++)
 			{
+				int hPos = std::round((i / (GetDoc().m_BPM / 60.f * 4)) * (1 / m_Zoom) - (m_HorzPos / m_Zoom));
+
+				RECT text = { hPos - 10, 2, hPos + 11, 20 };
+				RECT textCropped; // Crop the line to dirtyRect for better performance
+				intersect = IntersectRect(&textCropped, &text, prcDirty);
+
+				RECT line = { hPos, 0, hPos + 1, client->bottom };
+				RECT lineCropped;
+				intersect = IntersectRect(&lineCropped, &line, prcDirty);
+
+				lineCropped.left = line.left; lineCropped.right = line.right;
+
+				if (intersect)
+					FillRect(hDC, &lineCropped, (i % (GetDoc().m_TimeSignatureNom * 4) == 0) ? bLineSel : bLine);
+			}
+		}
+		else if (m_Zoom > 0.01 and m_Zoom < 0.04)
+		{
+
+			// Draw time display in beats and bars
+			for (int i = 0; i < (int)GetDoc().m_BPM * (GetDoc().m_TimeLength / 60); i++)
+			{
+				int hPos = std::round((i / (GetDoc().m_BPM / 60.f)) * (1 / m_Zoom) - (m_HorzPos / m_Zoom));
+
+				RECT text = { hPos - 10, 2, hPos + 11, 20 };
+				RECT textCropped; // Crop the line to dirtyRect for better performance
+				intersect = IntersectRect(&textCropped, &text, prcDirty);
+
 				RECT line = { hPos, 0, hPos + 1, client->bottom };
 				RECT lineCropped;
 				intersect = IntersectRect(&lineCropped, &line, prcDirty);
@@ -200,9 +224,21 @@ void NoteEditor::PaintGrid(HDC hDC, RECT* client, RECT* prcDirty, BOOL bErase)
 
 				if (intersect)
 					FillRect(hDC, &lineCropped, (i % GetDoc().m_TimeSignatureNom == 0) ? bLineSel : bLine);
+
 			}
-			else
+
+		}
+		else
+		{
+			// Draw time display in beats and bars
+			for (int i = 0; i < (int)GetDoc().m_BPM * (GetDoc().m_TimeLength / 60); i++)
 			{
+				int hPos = std::round((i / (GetDoc().m_BPM / 60.f)) * (1 / m_Zoom) - (m_HorzPos / m_Zoom));
+
+				RECT text = { hPos - 10, 2, hPos + 11, 20 };
+				RECT textCropped; // Crop the line to dirtyRect for better performance
+				intersect = IntersectRect(&textCropped, &text, prcDirty);
+
 				if (i % GetDoc().m_TimeSignatureNom == 0)
 				{
 					RECT line = { hPos, 0, hPos + 1, client->bottom };
@@ -216,6 +252,43 @@ void NoteEditor::PaintGrid(HDC hDC, RECT* client, RECT* prcDirty, BOOL bErase)
 				}
 			}
 		}
+
+
+		//// Draw time display in beats and bars
+		//for (int i = 0; i < (int)GetDoc().m_BPM * (GetDoc().m_TimeLength / 60); i++)
+		//{
+		//	int hPos = std::round((i / (GetDoc().m_BPM / 60.f)) * (1 / m_Zoom) - (m_HorzPos / m_Zoom));
+
+		//	RECT text = { hPos - 10, 2, hPos + 11, 20 };
+		//	RECT textCropped; // Crop the line to dirtyRect for better performance
+		//	intersect = IntersectRect(&textCropped, &text, prcDirty);
+
+		//	if (m_Zoom < 0.04)
+		//	{
+		//		RECT line = { hPos, 0, hPos + 1, client->bottom };
+		//		RECT lineCropped;
+		//		intersect = IntersectRect(&lineCropped, &line, prcDirty);
+
+		//		lineCropped.left = line.left; lineCropped.right = line.right;
+
+		//		if (intersect)
+		//			FillRect(hDC, &lineCropped, (i % GetDoc().m_TimeSignatureNom == 0) ? bLineSel : bLine);
+		//	}
+		//	else
+		//	{
+		//		if (i % GetDoc().m_TimeSignatureNom == 0)
+		//		{
+		//			RECT line = { hPos, 0, hPos + 1, client->bottom };
+		//			RECT lineCropped;
+		//			intersect = IntersectRect(&lineCropped, &line, prcDirty);
+
+		//			lineCropped.left = line.left; lineCropped.right = line.right;
+
+		//			if (intersect)
+		//				FillRect(hDC, &lineCropped, bLineSel);
+		//		}
+		//	}
+		//}
 
 		break;
 	}
@@ -586,12 +659,38 @@ void NoteEditor::CalculateSnapPoints(RECT screenBounds)
 
 	case TimeDisplay::BEATS_AND_BARS:
 
-		int nBeats = GetDoc().m_BPM * (GetDoc().m_TimeLength / 60);
-		for (int i = 0; i < nBeats; i++)
+		if (m_Zoom < 0.01)
 		{
-			double x = ((i / (GetDoc().m_BPM / 60)) - m_HorzPos) / m_Zoom;
-			if (x > screenBounds.left && x < screenBounds.right)
-				m_SnapPoints.push_back((double)i / (GetDoc().m_BPM / 60));
+			int nBeats = GetDoc().m_BPM * (GetDoc().m_TimeLength / 60 * 4);
+			for (int i = 0; i < nBeats; i++)
+			{
+				double x = ((i / (GetDoc().m_BPM / 60 * 4)) - m_HorzPos) / m_Zoom;
+				if (x > screenBounds.left && x < screenBounds.right)
+					m_SnapPoints.push_back((double)i / (GetDoc().m_BPM / 60 * 4));
+			}
+
+		}
+		else if (m_Zoom > 0.01 and m_Zoom < 0.04)
+		{
+			int nBeats = GetDoc().m_BPM * (GetDoc().m_TimeLength / 60);
+			for (int i = 0; i < nBeats; i++)
+			{
+				double x = ((i / (GetDoc().m_BPM / 60)) - m_HorzPos) / m_Zoom;
+				if (x > screenBounds.left && x < screenBounds.right)
+					m_SnapPoints.push_back((double)i / (GetDoc().m_BPM / 60));
+			}
+
+		}
+		else
+		{
+			int nBeats = GetDoc().m_BPM * (GetDoc().m_TimeLength / 60 / GetDoc().m_TimeSignatureNom);
+			for (int i = 0; i < nBeats; i++)
+			{
+				double x = ((i / (GetDoc().m_BPM / 60 / GetDoc().m_TimeSignatureNom)) - m_HorzPos) / m_Zoom;
+				if (x > screenBounds.left && x < screenBounds.right)
+					m_SnapPoints.push_back((double)i / (GetDoc().m_BPM / 60 / GetDoc().m_TimeSignatureNom));
+			}
+
 		}
 
 		break;

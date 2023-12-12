@@ -291,7 +291,7 @@ LRESULT CALLBACK WaveformEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM 
 		if (control->data)
 		{
 
-			control->audiocontext->Stop();
+			control->audiocontext->StopRec();
 
 			RECT rClient;
 			GetClientRect(hWnd, &rClient);
@@ -413,7 +413,7 @@ LRESULT CALLBACK WaveformEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM 
 		if (wp == VK_SPACE)
 		{
 			if (control->audiocontext->m_bPlaying)
-				control->audiocontext->Stop();
+				control->audiocontext->StopRec();
 			else
 			{
 				control->audiocontext->Play(control->data, control->pThumb);

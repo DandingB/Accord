@@ -308,8 +308,8 @@ void ReadProjectFile(std::wstring filepath, Document& doc)
 
 					// Set the saved state
 					StateStreamer streamer(0, file);
-					Steinberg::tresult result1 = vstPlugin->m_Plugin->m_Component->setState(&streamer);
 					//Steinberg::tresult result2 = vstPlugin->m_Plugin->m_EditController->setState(&streamer);
+					Steinberg::tresult result1 = vstPlugin->m_Plugin->m_Component->setState(&streamer);
 
 				}
 			}

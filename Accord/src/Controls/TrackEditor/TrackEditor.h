@@ -15,9 +15,11 @@
 
 #include "Audio/AudioClipManager.h"
 #include "Audio/AudioDeviceDocument.h"
+#include "MIDI/MIDIEventRecorder.h";
 #include "Controls/TrackEditor/Document.h"
 #include "Controls/TrackEditor/TrackEditorTime.h"
 #include "Controls/TrackingToolTip.h"
+
 
 #define TEditor  _T("TEditor")
 #define SECOND_TIMER 10
@@ -45,6 +47,7 @@ public:
 	//AudioDeviceContext* m_AudioContext;
 	AudioDeviceDocument* m_AudioContext;
 	AudioRecDevice* m_RecDevice;
+	MIDIEventRecorder m_MIDIRec;
 
 	// Metronome variables
 	bool m_Metronome = true;
@@ -110,7 +113,7 @@ public:
 
 	void AddClip(Clip clip, int onTrack);
 	void Play();
-	void Stop();
+	void StopRec();
 	void StartRecording();
 	void ClearAllSelection();
 

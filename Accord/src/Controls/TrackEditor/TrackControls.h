@@ -13,6 +13,7 @@
 #include "Controls/TrackEditor/TrackEditor.h"
 
 #define CMD_DEVICELIST 200
+#define CMD_DEVICELISTMIDI 250
 #define CMD_TRACKDISPLAY_CLIPS 300
 #define CMD_TRACKDISPLAY_AUTOMATION 301
 

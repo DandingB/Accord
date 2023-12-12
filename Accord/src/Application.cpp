@@ -115,7 +115,7 @@ LRESULT CALLBACK Application::WindowProc(HWND hWnd, UINT Msg, WPARAM wParam, LPA
 	case WM_ERASEBKGND:
 		return TRUE;
 	case WM_CLOSE:
-		PaneCollection::m_Pane_TrackEditor->m_TrackEditor->Stop();
+		PaneCollection::m_Pane_TrackEditor->m_TrackEditor->StopRec();
 		PostQuitMessage(0);
 		break;
 	case WM_SIZE:

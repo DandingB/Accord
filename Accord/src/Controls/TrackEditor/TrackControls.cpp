@@ -1,4 +1,5 @@
 #include "Controls/TrackEditor/TrackControls.h"
+#include "MIDI/RtMidi.h"
 
 TrackControl::TrackControl()
 {
@@ -186,8 +187,18 @@ void InputList::Draw(HDC hDC, RECT& rTrack, bool selected, int iTrack, Document&
 	WAVEINCAPS caps;
 	waveInGetDevCaps(doc.m_InputDevice, &caps, sizeof(caps)); // Get device information, including name
 
-	std::wstring text = L"[" + std::to_wstring(doc.m_Tracks[iTrack].m_InputDeviceChannel) + L"] " + std::wstring(caps.szPname);
+	std::wstring text;
+	// Is the Input Device Sound or MIDI
+	if (doc.m_Tracks[iTrack].m_InputDeviceChannel != -1)
+	{
+		text += L"[" + std::to_wstring(doc.m_Tracks[iTrack].m_InputDeviceChannel) + L"] " + std::wstring(caps.szPname);
+	}
+	else
+	{
+		text += L"MIDI " + std::to_wstring(doc.m_Tracks[iTrack].m_InputMIDIDevice);
+	}
 
+	 
 	RECT rControl = { m_PosX, m_PosY + rTrack.top, m_PosX + m_Width, m_PosY + m_Height + rTrack.top };
 	RECT rText = { m_PosX + 5, m_PosY + rTrack.top, m_PosX + m_Width - 5, m_PosY + m_Height + rTrack.top };
 	FillRect(hDC, &rControl, selected ? bCtrlSel : bCtrl);
@@ -222,6 +233,24 @@ void InputList::OnClick(int iTrack, Document& doc)
 		InsertMenu(hPopupMenu, i, MF_BYPOSITION | MF_STRING, cmd, text.c_str());
 		cmd += 1;
 	}
+
+	cmd = CMD_DEVICELISTMIDI;
+
+	// Search for MIDI devices
+	RtMidiIn* midiin = new RtMidiIn();
+	unsigned int nPorts = midiin->getPortCount();
+	if (nPorts != 0) 
+	{
+		InsertMenu(hPopupMenu, caps.wChannels, MF_BYPOSITION | MF_SEPARATOR, cmd, NULL);
+
+		for (int i = 0; i < nPorts; i++)
+		{
+			std::wstring text = L"MIDI: " + std::to_wstring(i);
+			InsertMenu(hPopupMenu, caps.wChannels + 1 + i, MF_BYPOSITION | MF_STRING, cmd, text.c_str());
+			cmd += 1;
+		}
+	}
+	delete midiin;
 	
 	SetForegroundWindow(m_hWndParent);
 	TrackPopupMenu(hPopupMenu, TPM_TOPALIGN | TPM_LEFTALIGN, x, y, 0, m_hWndParent, NULL);

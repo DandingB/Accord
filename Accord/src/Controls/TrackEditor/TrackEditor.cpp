@@ -31,7 +31,8 @@ TrackEditor::TrackEditor(HWND parent, std::wstring text, UINT x, UINT y, UINT wi
 	m_AudioContext = new AudioDeviceDocument(48000, 2, &Doc());
 	m_RecDevice = new AudioRecDevice(Doc().m_InputDevice);
 
-	m_AudioContext->StartProcessing();
+	m_AudioContext->StartProcessing(&(m_MIDIRec.m_PendingMIDIEvents));
+	m_MIDIRec.StartProcessing();
 
 	ReadWAVFile(m_MetronomeUp, L"resources//metronome_up.wav");
 	ReadWAVFile(m_MetronomeDown, L"resources//metronome_down.wav");
@@ -115,6 +116,8 @@ TrackEditor::~TrackEditor()
 	DeleteDC(hDC);
 
 	m_AudioContext->StopProcessing();
+	m_MIDIRec.StopProcessing();
+
 	delete m_AudioContext;
 	delete m_RecDevice;
 
@@ -263,36 +266,40 @@ void TrackEditor::Play()
 	}
 }
 
-void TrackEditor::Stop()
+void TrackEditor::StopRec()
 {
 	if (m_Playing)
 	{
 		if (m_AudioContext->m_bPlaying)
-			m_AudioContext->Stop();
+			m_AudioContext->StopRec();
 
 		m_Playing = false;
 
-		// Stop ongoing recording
+		// StopRec ongoing recording
 		if (m_Recording)
 		{
 			m_Recording = false;
-			m_RecDevice->Stop();
+			m_RecDevice->StopRec();
+			m_MIDIRec.StopRec();
 
 			for (Clip* clip : m_RecordingClips)
 			{
-				// Set the final length of the audio clips
-				clip->m_Audio->m_Data->m_nSamples = (unsigned)clip->m_Audio->m_Data->m_Data[0].size() / clip->m_Audio->m_Data->m_nChannels;
-				clip->m_Audio->m_Data->m_Length = (double)clip->m_Audio->m_Data->m_nSamples / (double)clip->m_Audio->m_Data->m_SampleRate;
+				if (clip->m_Type == ClipType::CLIP_AUDIO)
+				{
+					// Set the final length of the audio clips
+					clip->m_Audio->m_Data->m_nSamples = (unsigned)clip->m_Audio->m_Data->m_Data[0].size() / clip->m_Audio->m_Data->m_nChannels;
+					clip->m_Audio->m_Data->m_Length = (double)clip->m_Audio->m_Data->m_nSamples / (double)clip->m_Audio->m_Data->m_SampleRate;
 
-				clip->m_Length = clip->m_Audio->m_Data->m_Length;
+					clip->m_Length = clip->m_Audio->m_Data->m_Length;
 
-				// Set vector capaticy() to size() to remove unused allocated memory
-				for (std::vector<float>& samples : clip->m_Audio->m_Data->m_Data)
-					samples.shrink_to_fit();
+					// Set vector capaticy() to size() to remove unused allocated memory
+					for (std::vector<float>& samples : clip->m_Audio->m_Data->m_Data)
+						samples.shrink_to_fit();
 
-				clip->m_RecordingClip = false;
-				// Generate MIP data
-				//GenerateMIP(clip->m_Audio->m_MIP, clip->m_Audio->m_Data, 512);
+					clip->m_RecordingClip = false;
+					// Generate MIP data
+					//GenerateMIP(clip->m_Audio->m_MIP, clip->m_Audio->m_Data, 512);
+				}
 			}
 			m_RecordingClips.clear();
 			m_TimeEditRef->SetTime(m_PlayThumbPos, false);
@@ -304,7 +311,8 @@ void TrackEditor::StartRecording()
 {
 	//RenderAudio();
 
-	AudioMap map;
+	AudioMap audioMap;
+	MIDIMap midiMap;
 
 	// Get recording tracks
 	for (int iTrack = 0; iTrack < Doc().m_Tracks.size(); iTrack++)
@@ -312,42 +320,62 @@ void TrackEditor::StartRecording()
 		Track& track = Doc().m_Tracks[iTrack];
 		if (track.m_Record)
 		{
+			if (track.m_InputDeviceChannel > -1)
+			{
+				int nClip = (int)AudioClipManager::GetClips().size() + 1;
 
-			int nClip = (int)AudioClipManager::GetClips().size() + 1;
+				//double outputLatency = 0.032;
+				//double inputLatency = 0.28;
 
-			//double outputLatency = 0.032;
-			//double inputLatency = 0.28;
+				Clip recordingClip; // Create new clip
+				recordingClip.m_Type = ClipType::CLIP_AUDIO;
+				recordingClip.m_StartPos = m_PlayThumbPos;
+				recordingClip.m_AudioStartPos = m_PlayThumbPos;
+				recordingClip.m_Length = 0.01;
+				recordingClip.m_Text = L"Recording " + std::to_wstring(nClip);
+				recordingClip.m_RecordingClip = true;
 
-			Clip recordingClip; // Create new clip
-			recordingClip.m_Type = ClipType::CLIP_AUDIO;
-			recordingClip.m_StartPos = m_PlayThumbPos;
-			recordingClip.m_AudioStartPos = m_PlayThumbPos;
-			recordingClip.m_Length = 0.01;
-			recordingClip.m_Text = L"Recording " + std::to_wstring(nClip);
-			recordingClip.m_RecordingClip = true;
+				Doc().m_Tracks[iTrack].m_Clips.push_back(recordingClip);
+				Clip* clipRef = &(Doc().m_Tracks[iTrack].m_Clips[Doc().m_Tracks[iTrack].m_Clips.size() - 1]); // Create a reference to clip
 
-			Doc().m_Tracks[iTrack].m_Clips.push_back(recordingClip);
-			Clip* clipRef = &(Doc().m_Tracks[iTrack].m_Clips[Doc().m_Tracks[iTrack].m_Clips.size() - 1]); // Create a reference to clip
+				// Create new audio clip with data
+				clipRef->m_Audio = new AudioClip;
+				clipRef->m_Audio->m_Name = L"Recording " + std::to_wstring(nClip);
+				clipRef->m_Audio->m_MIP = new MIP_AudioData;
+				clipRef->m_Audio->m_MIP->spm = 512;
+				clipRef->m_Audio->m_Data = new AudioData;
+				clipRef->m_Audio->m_Data->m_Data.resize(1);
+				//clipRef->m_Audio->m_Data->m_Data[0].reserve(48000); // Reserve capacity for one second in advance
+				clipRef->m_Audio->m_Data->m_BitDepth = 32;
+				clipRef->m_Audio->m_Data->m_nChannels = 1;
+				clipRef->m_Audio->m_Data->m_SampleRate = 48000;
 
-			// Create new audio clip with data
-			clipRef->m_Audio = new AudioClip;
-			clipRef->m_Audio->m_Name = L"Recording " + std::to_wstring(nClip);
-			clipRef->m_Audio->m_MIP = new MIP_AudioData;
-			clipRef->m_Audio->m_MIP->spm = 512;
-			clipRef->m_Audio->m_Data = new AudioData;
-			clipRef->m_Audio->m_Data->m_Data.resize(1);
-			//clipRef->m_Audio->m_Data->m_Data[0].reserve(48000); // Reserve capacity for one second in advance
-			clipRef->m_Audio->m_Data->m_BitDepth = 32;
-			clipRef->m_Audio->m_Data->m_nChannels = 1;
-			clipRef->m_Audio->m_Data->m_SampleRate = 48000;
+				// Add audio clip to clip manager
+				AudioClipManager::AddClip(clipRef->m_Audio);
 
-			// Add audio clip to clip manager
-			AudioClipManager::AddClip(clipRef->m_Audio);
+				m_RecordingClips.push_back(clipRef);
 
-			m_RecordingClips.push_back(clipRef);
+				audioMap.m_Entries.push_back({ clipRef->m_Audio->m_Data , Doc().m_Tracks[iTrack].m_InputDeviceChannel });
+			}
 
-			map.m_Entries.push_back({ clipRef->m_Audio->m_Data , Doc().m_Tracks[iTrack].m_InputDeviceChannel });
+			if (track.m_InputMIDIDevice > -1)
+			{
+				Clip recordingClip; // Create new clip
+				recordingClip.m_Type = ClipType::CLIP_MIDI;
+				recordingClip.m_StartPos = m_PlayThumbPos;
+				recordingClip.m_AudioStartPos = m_PlayThumbPos;
+				recordingClip.m_Length = 0.01;
+				recordingClip.m_Text = L"MIDI";
+				recordingClip.m_RecordingClip = true;
 
+				Doc().m_Tracks[iTrack].m_Clips.push_back(recordingClip);
+				Clip* clipRef = &(Doc().m_Tracks[iTrack].m_Clips[Doc().m_Tracks[iTrack].m_Clips.size() - 1]); // Create a reference to clip
+				NoteClip* noteRef = &(clipRef->m_Notes);
+
+				m_RecordingClips.push_back(clipRef);
+
+				midiMap.m_Entries.push_back({ noteRef , Doc().m_Tracks[iTrack].m_InputMIDIDevice });
+			}
 		}
 	}
 
@@ -360,8 +388,9 @@ void TrackEditor::StartRecording()
 		m_Recording = true;
 
 
-	// Start recording device and play
-	m_RecDevice->Start(map);
+	// StartRec recording device and play
+	m_RecDevice->StartRec(audioMap);
+	m_MIDIRec.StartRec(midiMap);
 	Play();
 
 }
@@ -849,7 +878,7 @@ void TrackEditor::OnMouseDown(short mX, short mY, bool CtrlDown, bool ShiftDown,
 		m_DragData.m_iClip = hittest.iClip;
 		m_DragData.m_Mode = DragOperation::MOVE_KEY;
 
-		// Start tooltip display
+		// StartRec tooltip display
 		m_ToolTip.TrackMouse();
 		m_ToolTip.ShowHideToolTip(TT_SHOW);
 
@@ -1557,15 +1586,21 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 		mY = GET_Y_LPARAM(lp);
 
 		HitTestResult hittest = DocumentHitTest(mX, mY, control->Doc());
-		Track& track = control->Doc().m_Tracks[hittest.iTrack];
-
-		// Show Note Editor if dbl click on note clip
-		if (track.m_Clips[hittest.iClip].m_Type == ClipType::CLIP_MIDI)
+		if (hittest.iTrack != -1 and hittest.iClip != -1)
 		{
-			PaneCollection::m_Pane_NoteEditor->m_NoteEditor->m_CurrentNoteClip = &track.m_Clips[hittest.iClip].m_Notes;
-			ShowWindow(PaneCollection::m_Pane_NoteEditor->m_hWnd, SW_SHOWNORMAL);
-		}
+			Track& track = control->Doc().m_Tracks[hittest.iTrack];
 
+			if (track.m_CurrentAutomation != -1)
+				return 0;
+
+			// Show Note Editor if dbl click on note clip
+			if (track.m_Clips[hittest.iClip].m_Type == ClipType::CLIP_MIDI)
+			{
+				PaneCollection::m_Pane_NoteEditor->m_NoteEditor->m_CurrentNoteClip = &track.m_Clips[hittest.iClip].m_Notes;
+				ShowWindow(PaneCollection::m_Pane_NoteEditor->m_hWnd, SW_SHOWNORMAL);
+				InvalidateRect(PaneCollection::m_Pane_NoteEditor->m_NoteEditor->m_hWnd, NULL, TRUE);
+			}
+		}
 		//control->OnMouseDown(mX, mY, (wp & MK_CONTROL), (wp & MK_SHIFT), true);
 
 		return 0;
@@ -1674,7 +1709,7 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 			RECT rClient;
 			GetClientRect(hWnd, &rClient);
 
-			//control->Stop();
+			//control->StopRec();
 
 			double x = std::round((control->m_PlayThumbPos - control->Doc().m_HorzPos) / control->Doc().m_Zoom);
 
@@ -1683,7 +1718,7 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 				control->m_PlayThumbPos = 0;
 
 			if (control->m_Recording)
-				control->Stop();
+				control->StopRec();
 
 			if (control->m_AudioContext->m_bPlaying)
 				control->m_AudioContext->m_SamplePos = control->m_PlayThumbPos * 48000;
@@ -1711,7 +1746,7 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 			if (wp == VK_SPACE)
 			{
 				if (control->m_Playing)
-					control->Stop();
+					control->StopRec();
 				else
 				{
 					//control->RenderAudio();
@@ -1756,7 +1791,22 @@ LRESULT CALLBACK TrackEditor::WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 					double length = control->m_PlayThumbPos - clip->m_StartPos;
 					clip->m_Length = length;
 
-					GenerateMIP2Back(clip->m_Audio->m_MIP, clip->m_Audio->m_Data, 512);
+					switch (clip->m_Type)
+					{
+					case ClipType::CLIP_AUDIO:
+
+						GenerateMIP2Back(clip->m_Audio->m_MIP, clip->m_Audio->m_Data, 512);
+						break;
+
+					case ClipType::CLIP_MIDI:
+
+
+						break;
+					case ClipType::CLIP_NONE:
+
+
+						break;
+					}
 				}
 			}
 		}

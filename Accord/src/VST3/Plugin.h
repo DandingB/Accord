@@ -177,17 +177,32 @@ public:
 
 	Steinberg::tresult PLUGIN_API seek(Steinberg::int64 pos, Steinberg::int32 mode, Steinberg::int64* result = nullptr) override
 	{
-		//fseek(m_File, -1, SEEK_CUR);
 		OutputDebugString(L"Seek called!\n");
 
+		switch (mode)
+		{
+		case kIBSeekSet:
+			m_Cursor = pos;
+			break;
+		case kIBSeekCur:
+			m_Cursor += pos;
+			break;
+		case kIBSeekEnd:
+			pos = m_Bytes.size() + pos;
+		}
+
 		if (result)
-			*result = 0;
+			*result = m_Cursor;
+
 		return Steinberg::kResultOk;
 	}
 
 	Steinberg::tresult PLUGIN_API tell(Steinberg::int64* pos) override
 	{
 		OutputDebugString(L"Tell called!\n");
+
+		*pos = m_Cursor;
+
 		return Steinberg::kResultOk;
 	}
 

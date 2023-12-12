@@ -61,7 +61,7 @@ LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 		return 0;
 	}
 	case ID_PLAYBACK_STOP:
-		return Stop();
+		return StopRec();
 	case ID_PLAYBACK_RECORD:
 		return Record();
 	case ID_PLAYBACK_METRONOME:
@@ -78,7 +78,7 @@ LRESULT Commands::OnCommand(HWND hWnd, UINT cmd)
 		return ShowNoteEditor(hWnd);
 	case ID_FILE_EXIT:
 	{
-		PaneCollection::m_pWaveform->m_Editor->audiocontext->Stop();
+		PaneCollection::m_pWaveform->m_Editor->audiocontext->StopRec();
 		PostQuitMessage(0);
 		return 0;
 	}
@@ -552,7 +552,7 @@ inline LRESULT Commands::Play()
 	return 0;
 }
 
-inline LRESULT Commands::Stop()
+inline LRESULT Commands::StopRec()
 {
 	//double BlockTime = 4800.0 / 48000.0;
 
@@ -565,7 +565,7 @@ inline LRESULT Commands::Stop()
 
 	InvalidateTrackEditor();
 
-	//m_pWaveform->m_Editor->audiocontext->Stop();
+	//m_pWaveform->m_Editor->audiocontext->StopRec();
 	return 0;
 }
 

@@ -63,7 +63,7 @@ struct AutomationCurve
 //////////
 struct Note
 {
-	double m_StartPos = 0.0; // Start position of note in seconds
+	double m_StartPos = 0.0; // StartRec position of note in seconds
 	double m_Length = 0.0;	 // Length of the note in seconds
 
 	int16_t m_Channel = 0;
@@ -143,6 +143,7 @@ struct Track
 
 	// Input and output
 	int m_InputDeviceChannel = 0;
+	int m_InputMIDIDevice = -1;
 	int m_OutputDevice = 0;
 
 	AutomationCurve& GetCurrentAutomation();

@@ -294,8 +294,6 @@ void TrackEditorTracks::OnTrackMove(short mX, short mY, int track)
 
 void TrackEditorTracks::OnCommand(short cmd)
 {
-
-
 	if (cmd == CMD_TRACKUP)
 	{
 		if (Doc().m_SelTrack > 0)
@@ -341,10 +339,19 @@ void TrackEditorTracks::OnCommand(short cmd)
 		return;
 	}
 
-	if (cmd >= CMD_DEVICELIST and cmd < CMD_TRACKDISPLAY_CLIPS)
+	if (cmd >= CMD_DEVICELIST and cmd < CMD_DEVICELISTMIDI)
 	{
 		short channel = cmd - CMD_DEVICELIST;
 		Doc().m_Tracks[Doc().m_SelTrack].m_InputDeviceChannel = channel;
+		Doc().m_Tracks[Doc().m_SelTrack].m_InputMIDIDevice = -1;
+		return;
+	}
+
+	if (cmd >= CMD_DEVICELISTMIDI and cmd < CMD_TRACKDISPLAY_CLIPS)
+	{
+		short channel = cmd - CMD_DEVICELISTMIDI;
+		Doc().m_Tracks[Doc().m_SelTrack].m_InputMIDIDevice = channel;
+		Doc().m_Tracks[Doc().m_SelTrack].m_InputDeviceChannel = -1;
 		return;
 	}
 

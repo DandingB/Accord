@@ -64,7 +64,7 @@ void Pane_TrackEditor::OnSize(RECT rc)
 
 void Pane_TrackEditor::OnClose()
 {
-	m_TrackEditor->Stop();
+	m_TrackEditor->StopRec();
 }
 
 // IDropTarget methods

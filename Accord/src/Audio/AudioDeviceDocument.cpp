@@ -55,6 +55,9 @@ AudioDeviceDocument::AudioDeviceDocument(unsigned samplerate, unsigned channels,
 
 	m_DocumentRef = doc;
 	m_SamplePos = 0;
+
+	m_MIDIEvents = nullptr;
+
 }
 AudioDeviceDocument::~AudioDeviceDocument()
 {
@@ -62,15 +65,29 @@ AudioDeviceDocument::~AudioDeviceDocument()
 	delete[] header;
 }
 
-void AudioDeviceDocument::StartProcessing()
+void AudioDeviceDocument::StartProcessing(std::vector<MIDIEvent>* midiRef)
 {
 	waveOutReset(hWaveOut);
+
+	m_MIDIEvents = midiRef;
+
+	//// Check available MIDI ports.
+	//unsigned int nPorts = midiin->getPortCount();
+	//if (nPorts == 0) {
+	//}
+	//midiin->openPort(0);
+
+	//// Don't ignore sysex, timing, or active sensing messages.
+	//midiin->ignoreTypes(false, false, false);
+
 
 	m_nBlockCurrent = 0;
 	m_nBlockFree = m_nBlockCount;
 
 	m_bProcessing = true;
 	m_tOutput = std::thread(&AudioDeviceDocument::OutputThread, this);
+
+
 }
 
 void AudioDeviceDocument::StopProcessing()
@@ -89,7 +106,7 @@ void AudioDeviceDocument::Play()
 	m_bPlaying = true;
 }
 
-void AudioDeviceDocument::Stop()
+void AudioDeviceDocument::StopRec()
 {
 	m_bPlaying = false;
 }
@@ -160,6 +177,7 @@ void AudioDeviceDocument::OutputThread()
 							if (clip.m_Type != ClipType::CLIP_MIDI)
 								continue;
 
+							// Check clip MIDI Events
 							for (Note& note : clip.m_Notes.m_Notes)
 							{
 								double bufferStart = (double)m_SamplePos / 48000.0;
@@ -193,6 +211,34 @@ void AudioDeviceDocument::OutputThread()
 									data.m_Events.push_back(newEvent);
 								}
 							}
+						}
+						
+						// Check realtime MIDI events
+						if (track.m_Record)
+						{		
+							for (MIDIEvent event : *m_MIDIEvents)
+							{
+								if (event.m_EventType == MIDIEvent::NoteOn)
+								{
+									EffectEvent newEvent;
+									newEvent.m_Pitch = event.m_Pitch;
+									newEvent.m_Velocity = event.m_Velocity;
+									newEvent.m_Tuning = event.m_Tuning;
+									newEvent.m_EventType = EffectEventType::NoteOn;
+									data.m_Events.push_back(newEvent);
+								}
+								else
+								{
+									EffectEvent newEvent;
+									newEvent.m_Pitch = event.m_Pitch;
+									newEvent.m_Velocity = 0.0;
+									newEvent.m_Tuning = event.m_Tuning;
+									newEvent.m_EventType = EffectEventType::NoteOff;
+									data.m_Events.push_back(newEvent);
+								}
+							}
+
+							m_MIDIEvents->clear();			
 						}
 
 						effect->Process(m_TrackBuffer, data);

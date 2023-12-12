@@ -222,8 +222,8 @@ LRESULT CALLBACK TrackEditorTimeline::WndProc(HWND hWnd, UINT msg, WPARAM wp, LP
 		mX = GET_X_LPARAM(lp);
 		mY = GET_Y_LPARAM(lp);
 
-		// Stop playing
-		control->m_TrackEditorRef->Stop();
+		// StopRec playing
+		control->m_TrackEditorRef->StopRec();
 
 		float x = (float)mX * control->Doc().m_Zoom + control->Doc().m_HorzPos;
 		if (x < 0) x = 0;

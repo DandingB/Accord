@@ -152,7 +152,7 @@ public:
 	static void CALLBACK waveOutProcWrap(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 
 	void Play(AudioData* data, unsigned pos);
-	void Stop();
+	void StopRec();
 
 	void MainThread();
 
@@ -173,7 +173,6 @@ struct AudioMap
 {
 	std::vector<AudioMapEntry> m_Entries;
 };
-
 
 #define NUM_BUF_IN 3
 
@@ -207,8 +206,8 @@ public:
 	AudioRecDevice(int device);
 	~AudioRecDevice();
 
-	void Start(AudioMap map);
-	void Stop();
+	void StartRec(AudioMap map);
+	void StopRec();
 
 	void waveInProc(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 	static void CALLBACK waveInProcWrap(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2);

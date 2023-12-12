@@ -3,6 +3,7 @@
 #include "Controls/TrackEditor/Document.h"
 #include "AudioClipManager.h"
 #include "VST3/Plugin.h"
+#include "MIDI/MIDIEventRecorder.h"
 
 class AudioDeviceDocument
 {
@@ -32,6 +33,7 @@ public:
 	AudioBuffer m_TrackBuffer = { 512, 2 };
 	AudioBuffer m_FinalBuffer = { 512, 2 };
 
+	std::vector<MIDIEvent>* m_MIDIEvents;
 
 	double m_WindowAlpha = 0.01; // In seconds
 
@@ -41,11 +43,11 @@ public:
 	void waveOutProc(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 	static void CALLBACK waveOutProcWrap(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 
-	void StartProcessing();
+	void StartProcessing(std::vector<MIDIEvent>* midiRef);
 	void StopProcessing();
 
 	void Play();
-	void Stop();
+	void StopRec();
 
 	void OutputThread();
 
