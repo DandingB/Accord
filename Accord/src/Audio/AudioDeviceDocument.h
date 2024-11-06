@@ -34,6 +34,7 @@ public:
 	AudioBuffer m_FinalBuffer = { 512, 2 };
 
 	std::vector<MIDIEvent>* m_MIDIEvents;
+	MIDIEventRecorder* m_RefMIDI;
 
 	double m_WindowAlpha = 0.01; // In seconds
 
@@ -43,7 +44,7 @@ public:
 	void waveOutProc(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 	static void CALLBACK waveOutProcWrap(HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 
-	void StartProcessing(std::vector<MIDIEvent>* midiRef);
+	void StartProcessing(MIDIEventRecorder* midiRef);
 	void StopProcessing();
 
 	void Play();

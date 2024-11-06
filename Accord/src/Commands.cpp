@@ -1,4 +1,4 @@
-#include "..\..\resource.h"
+#include "../resource.h"
 #include "Commands.h"
 
 #include "Audio/AudioClipManager.h"
@@ -428,6 +428,10 @@ LRESULT Commands::AlignKeyValues()
 	{
 		double value = 0.0;
 		int count = 0;
+
+		if (track.m_CurrentAutomation == -1)
+			continue;
+
 		for (unsigned selKey : track.GetCurrentAutomation().m_SelKeys)
 		{
 			AutomationKeyframe& key = track.GetCurrentAutomation().m_Keyframes[selKey];

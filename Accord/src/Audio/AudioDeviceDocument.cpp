@@ -65,11 +65,11 @@ AudioDeviceDocument::~AudioDeviceDocument()
 	delete[] header;
 }
 
-void AudioDeviceDocument::StartProcessing(std::vector<MIDIEvent>* midiRef)
+void AudioDeviceDocument::StartProcessing(MIDIEventRecorder* midiRef)
 {
 	waveOutReset(hWaveOut);
 
-	m_MIDIEvents = midiRef;
+	m_RefMIDI = midiRef;
 
 	//// Check available MIDI ports.
 	//unsigned int nPorts = midiin->getPortCount();
@@ -215,8 +215,9 @@ void AudioDeviceDocument::OutputThread()
 						
 						// Check realtime MIDI events
 						if (track.m_Record)
-						{		
-							for (MIDIEvent event : *m_MIDIEvents)
+						{	
+							std::unique_lock<std::mutex> lm(m_RefMIDI->m_muxEditEvents);
+							for (MIDIEvent event : m_RefMIDI->m_PendingMIDIEvents)
 							{
 								if (event.m_EventType == MIDIEvent::NoteOn)
 								{
@@ -238,7 +239,7 @@ void AudioDeviceDocument::OutputThread()
 								}
 							}
 
-							m_MIDIEvents->clear();			
+							m_RefMIDI->m_PendingMIDIEvents.clear();
 						}
 
 						effect->Process(m_TrackBuffer, data);

@@ -59,6 +59,7 @@ void MIDIEventRecorder::EventThread()
 
 		if (nBytes > 1)
 		{
+			std::unique_lock<std::mutex> lm(m_muxEditEvents);
 			if (message[2] > 0) // Note on
 			{
 				MIDIEvent event;

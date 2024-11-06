@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <thread>
+#include <mutex>
 
 struct NoteClip;
 class RtMidiIn;
@@ -33,7 +34,6 @@ struct MIDIEvent
 
 class MIDIEventRecorder
 {
-
 	RtMidiIn* midiin;
 
 	std::vector<unsigned char> message;
@@ -59,6 +59,7 @@ public:
 	bool m_Active = false;
 	bool m_Recording = false;
 
-	// Pending MIDI events. Cleared by the consuming thread
+	// Pending real-time MIDI events. Cleared by the consuming thread
 	std::vector<MIDIEvent> m_PendingMIDIEvents;
+	std::mutex m_muxEditEvents;
 };

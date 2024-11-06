@@ -31,7 +31,7 @@ TrackEditor::TrackEditor(HWND parent, std::wstring text, UINT x, UINT y, UINT wi
 	m_AudioContext = new AudioDeviceDocument(48000, 2, &Doc());
 	m_RecDevice = new AudioRecDevice(Doc().m_InputDevice);
 
-	m_AudioContext->StartProcessing(&(m_MIDIRec.m_PendingMIDIEvents));
+	m_AudioContext->StartProcessing(&m_MIDIRec);
 	m_MIDIRec.StartProcessing();
 
 	ReadWAVFile(m_MetronomeUp, L"resources//metronome_up.wav");

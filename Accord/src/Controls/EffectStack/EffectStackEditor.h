@@ -200,7 +200,7 @@ public:
 		//	}
 		//}
 
-		printf("Process");
+		//printf("Process");
 
 		if (processor->process(m_Plugin->processData) != Steinberg::kResultTrue)
 			return;
